@@ -17,7 +17,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { CATEGORIES, DAYS_OFF, HOURS, SERVICES, WORLDS, whatsappHref } from "@/data/site";
 import { fmt, ptBR } from "@/lib/dates";
 import { type Availability, fetchAvailability, sendBookingRequest } from "@/lib/booking/api";
-import { getAvailableSlots, isOpenDay, minToTime } from "@/lib/booking/scheduling";
+import { parseTrackPath, saveTracked } from "@/lib/booking/tracking";
+import { getAvailableSlots, isOpenDay, minToTime, timeToMin } from "@/lib/booking/scheduling";
 import type { Appointment, Service } from "@/lib/booking/types";
 import { formatBRL, formatDuration, formatServiceDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -213,6 +214,17 @@ function BookingPage() {
               time={time}
               onDone={(contact, trackPath) => {
                 const track = trackPath ? `${window.location.origin}${trackPath}` : undefined;
+                // guarda no aparelho para o botão fixo "Meu agendamento" (até o fim do atendimento)
+                const ids = trackPath ? parseTrackPath(trackPath) : null;
+                if (ids) {
+                  saveTracked({
+                    ...ids,
+                    services: selected.map((s) => s.name).join(", "),
+                    date: format(date, "yyyy-MM-dd"),
+                    time,
+                    end: minToTime(timeToMin(time) + t.maxMin),
+                  });
+                }
                 const url = `${whatsappHref}?text=${encodeURIComponent(
                   buildMessage({ ...contact, services: selected, date, time, requested: true, track }),
                 )}`;

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgendarRouteImport } from './routes/agendar'
+import { Route as MeuAgendamentoRouteImport } from './routes/meu-agendamento'
 import { Route as PedidoRouteImport } from './routes/pedido'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as ServicosRouteImport } from './routes/servicos'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const AgendarRoute = AgendarRouteImport.update({
   id: '/agendar',
   path: '/agendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeuAgendamentoRoute = MeuAgendamentoRouteImport.update({
+  id: '/meu-agendamento',
+  path: '/meu-agendamento',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PedidoRoute = PedidoRouteImport.update({
@@ -44,6 +50,7 @@ const ServicosRoute = ServicosRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agendar': typeof AgendarRoute
+  '/meu-agendamento': typeof MeuAgendamentoRoute
   '/pedido': typeof PedidoRoute
   '/portfolio': typeof PortfolioRoute
   '/servicos': typeof ServicosRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agendar': typeof AgendarRoute
+  '/meu-agendamento': typeof MeuAgendamentoRoute
   '/pedido': typeof PedidoRoute
   '/portfolio': typeof PortfolioRoute
   '/servicos': typeof ServicosRoute
@@ -59,21 +67,42 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/agendar': typeof AgendarRoute
+  '/meu-agendamento': typeof MeuAgendamentoRoute
   '/pedido': typeof PedidoRoute
   '/portfolio': typeof PortfolioRoute
   '/servicos': typeof ServicosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/agendar' | '/pedido' | '/portfolio' | '/servicos'
+  fullPaths:
+    | '/'
+    | '/agendar'
+    | '/meu-agendamento'
+    | '/pedido'
+    | '/portfolio'
+    | '/servicos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/agendar' | '/pedido' | '/portfolio' | '/servicos'
-  id: '__root__' | '/' | '/agendar' | '/pedido' | '/portfolio' | '/servicos'
+  to:
+    | '/'
+    | '/agendar'
+    | '/meu-agendamento'
+    | '/pedido'
+    | '/portfolio'
+    | '/servicos'
+  id:
+    | '__root__'
+    | '/'
+    | '/agendar'
+    | '/meu-agendamento'
+    | '/pedido'
+    | '/portfolio'
+    | '/servicos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgendarRoute: typeof AgendarRoute
+  MeuAgendamentoRoute: typeof MeuAgendamentoRoute
   PedidoRoute: typeof PedidoRoute
   PortfolioRoute: typeof PortfolioRoute
   ServicosRoute: typeof ServicosRoute
@@ -93,6 +122,13 @@ declare module '@tanstack/react-router' {
       path: '/agendar'
       fullPath: '/agendar'
       preLoaderRoute: typeof AgendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meu-agendamento': {
+      id: '/meu-agendamento'
+      path: '/meu-agendamento'
+      fullPath: '/meu-agendamento'
+      preLoaderRoute: typeof MeuAgendamentoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pedido': {
@@ -122,6 +158,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgendarRoute: AgendarRoute,
+  MeuAgendamentoRoute: MeuAgendamentoRoute,
   PedidoRoute: PedidoRoute,
   PortfolioRoute: PortfolioRoute,
   ServicosRoute: ServicosRoute,

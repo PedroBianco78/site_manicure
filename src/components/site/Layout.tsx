@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Instagram, Mail, MapPin, Menu, MessageCircle, Phone, X } from "lucide-react";
+import { CalendarClock, Instagram, Mail, MapPin, Menu, MessageCircle, Phone, X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { DecoFan, Diamond, Sunburst } from "@/components/fx/artdeco";
 import { Magnetic } from "@/components/fx/interactions";
 import { Button } from "@/components/ui/button";
 import { PREVIEW, SITE, whatsappHref } from "@/data/site";
+import { useTracked } from "@/lib/booking/tracking";
 import { cn } from "@/lib/utils";
 import { Logo, LogoEmblem } from "./Logo";
 
@@ -80,6 +81,7 @@ function Header() {
             ))}
           </nav>
           <div className="flex items-center gap-1">
+            <MyBookingButton />
             <Magnetic className="hidden md:block">
               <Button asChild size={scrolled ? "sm" : "md"}>
                 <Link to="/agendar">Agendar horário</Link>
@@ -111,7 +113,7 @@ function Header() {
         </div>
         <Sunburst className="pointer-events-none absolute -right-40 bottom-[-10rem] size-[30rem] opacity-25" spin />
         <nav className="relative flex flex-1 flex-col justify-center gap-2 px-8" aria-label="Menu móvel">
-          {[...NAV, { to: "/agendar", label: "Agendar" } as const].map((item, i) => (
+          {[...NAV, { to: "/agendar", label: "Agendar" } as const, { to: "/meu-agendamento", label: "Meu agendamento" } as const].map((item, i) => (
             <Link
               key={item.to}
               to={item.to}
@@ -133,6 +135,37 @@ function Header() {
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * Botão fixo "Meu agendamento" no topo. Sempre visível; com um ponto rosa pulsando quando há
+ * um agendamento para acompanhar neste aparelho (até o horário de término).
+ */
+function MyBookingButton() {
+  const active = useTracked().length > 0;
+  return (
+    <Link
+      to="/meu-agendamento"
+      aria-label={active ? "Meu agendamento (você tem um agendamento)" : "Meu agendamento"}
+      title="Meu agendamento"
+      className={cn(
+        "relative inline-flex h-10 items-center gap-2 px-3 text-[0.68rem] font-semibold tracking-[0.16em] uppercase transition-colors",
+        active ? "text-rose hover:text-plum" : "text-plum/70 hover:text-plum",
+        "data-[status=active]:text-plum",
+      )}
+    >
+      <span className="relative">
+        <CalendarClock className="size-5" strokeWidth={1.6} />
+        {active && (
+          <span aria-hidden className="absolute -top-0.5 -right-0.5 flex size-2.5">
+            <span className="absolute inset-0 animate-ping rounded-full bg-rose opacity-60" />
+            <span className="relative size-2.5 rounded-full border border-cream bg-rose" />
+          </span>
+        )}
+      </span>
+      <span className="hidden xl:inline">Meu agendamento</span>
+    </Link>
   );
 }
 
