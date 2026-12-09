@@ -7,7 +7,7 @@ import type { BusinessHours, Category, DayOff, Service, World } from "../lib/boo
  */
 
 /** Mostra a faixa "Prévia — conteúdo provisório" no topo. Desligue quando tudo for real. */
-export const PREVIEW = true;
+export const PREVIEW = false;
 
 export const SITE = {
   name: "Andréa Bianco",
