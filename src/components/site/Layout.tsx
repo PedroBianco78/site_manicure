@@ -57,14 +57,15 @@ function Header() {
           <LogoEmblem
             className={cn(
               "group-hover:rotate-[8deg] group-hover:scale-105",
-              scrolled ? "size-16" : "size-[4.75rem] md:size-[5.75rem]",
+              // no celular cabe dentro da barra; no computador fica maior, como um selo
+              scrolled ? "size-12 md:size-16" : "size-[3.25rem] md:size-[5.75rem]",
             )}
           />
         </Link>
         <div
           className={cn(
             "chamfer deco-border flex items-center justify-between pr-2 [--cut:16px] [--deco-fill:color-mix(in_oklab,var(--c-cream)_92%,white)] transition-all duration-500",
-            scrolled ? "h-14 pl-[5.5rem]" : "h-16 pl-[6.25rem] md:h-[4.5rem] md:pl-[7.75rem]",
+            scrolled ? "h-14 pl-[4.5rem] md:pl-[5.5rem]" : "h-16 pl-[4.75rem] md:h-[4.5rem] md:pl-[7.75rem]",
           )}
         >
           <Logo emblem={false} />

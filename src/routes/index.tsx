@@ -65,7 +65,16 @@ function Hero() {
         <div className="lg:max-w-[40rem] xl:max-w-[46rem]">
         <Reveal variant="blur">
           <span className="deco-label inline-flex items-center gap-3 text-[0.78rem] text-rose">
-            <Diamond /> {SITE.role} · {SITE.city} <Diamond />
+            <Diamond />
+            {/* no celular: profissão e cidade em duas linhas, sem quebrar no meio */}
+            <span className="flex flex-col items-center gap-1 sm:flex-row sm:gap-0">
+              <span>{SITE.role}</span>
+              <span>
+                <span className="hidden sm:inline">&nbsp;·&nbsp;</span>
+                {SITE.city}
+              </span>
+            </span>
+            <Diamond />
           </span>
         </Reveal>
 
@@ -101,7 +110,7 @@ function Hero() {
 
       <a
         href="#mundos"
-        className="deco-label absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 text-[0.7rem] text-rose"
+        className="deco-label absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 text-[0.7rem] text-rose md:flex"
       >
         Descubra
         <span className="flex size-9 rotate-45 animate-float items-center justify-center border border-gold/70">
