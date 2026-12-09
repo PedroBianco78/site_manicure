@@ -60,19 +60,19 @@ export const CATEGORIES: Category[] = [
 ];
 
 /**
- * Serviços. PREÇOS confirmados com a Andréa; as DURAÇÕES ainda são estimadas.
+ * Serviços. Unhas: preços e durações confirmados. Cabelo: preços confirmados, durações estimadas.
  * priceFrom = "a partir de" (cabelo varia com comprimento e volume).
  */
 export const SERVICES: Service[] = [
-  { id: "manicure", categoryId: "maos", name: "Mão", description: "Cutilagem, lixamento e esmaltação tradicional.", priceCents: 4000, durationMin: 45 },
-  { id: "pedicure", categoryId: "pes", name: "Pedicure", description: "Cutilagem, lixamento e esmaltação dos pés.", priceCents: 4000, durationMin: 50 },
+  { id: "manicure", categoryId: "maos", name: "Mão", description: "Cutilagem, lixamento e esmaltação tradicional.", priceCents: 4000, durationMin: 60 },
+  { id: "pedicure", categoryId: "pes", name: "Pedicure", description: "Cutilagem, lixamento e esmaltação dos pés.", priceCents: 4000, durationMin: 60 },
   { id: "spa-pes", categoryId: "pes", name: "Spa dos pés", description: "Escalda-pés, esfoliação, hidratação e pedicure.", priceCents: 6000, durationMin: 75 },
-  { id: "esmalte-gel", categoryId: "gel", name: "Esmaltação em gel", description: "Brilho intenso e duração de até três semanas.", priceCents: 7000, durationMin: 60 },
-  { id: "remocao-gel-cutilagem", categoryId: "gel", name: "Remoção do gel + cutilagem", description: "Remoção cuidadosa da esmaltação em gel, com cutilagem.", priceCents: 5000, durationMin: 45 },
-  { id: "remocao-gel", categoryId: "gel", name: "Somente remoção do gel", description: "Remoção da esmaltação em gel, sem cutilagem.", priceCents: 2500, durationMin: 20 },
-  { id: "pe-mao", categoryId: "combos", name: "Pé e mão", description: "Manicure e pedicure no mesmo atendimento.", priceCents: 7000, durationMin: 90 },
-  { id: "pe-mao-gel", categoryId: "combos", name: "Pé e mão com esmaltação em gel", description: "Pedicure e manicure com esmaltação em gel.", priceCents: 12500, durationMin: 120 },
-  { id: "pacote-mensal", categoryId: "combos", name: "Pacote mensal pé e mão", description: "4 mãos e 2 pés no mês. Agende aqui a primeira visita e combine as demais com a Andréa.", priceCents: 20500, durationMin: 90 },
+  { id: "esmalte-gel", categoryId: "gel", name: "Esmaltação em gel", description: "Brilho intenso e duração de até três semanas.", priceCents: 7000, durationMin: 90 },
+  { id: "remocao-gel-cutilagem", categoryId: "gel", name: "Remoção do gel + cutilagem", description: "Remoção cuidadosa da esmaltação em gel, com cutilagem.", priceCents: 5000, durationMin: 60 },
+  { id: "remocao-gel", categoryId: "gel", name: "Somente remoção do gel", description: "Remoção da esmaltação em gel, sem cutilagem.", priceCents: 2500, durationMin: 30 },
+  { id: "pe-mao", categoryId: "combos", name: "Pé e mão", description: "Manicure e pedicure no mesmo atendimento.", priceCents: 7000, durationMin: 120 },
+  { id: "pe-mao-gel", categoryId: "combos", name: "Pé e mão com esmaltação em gel", description: "Pedicure e manicure com esmaltação em gel.", priceCents: 12500, durationMin: 180 },
+  { id: "pacote-mensal", categoryId: "combos", name: "Pacote mensal pé e mão", description: "4 mãos e 2 pés no mês, nos dias e horários que você preferir — combine direto com a Andréa.", priceCents: 20500, durationMin: 0, byArrangement: true },
   { id: "corte", categoryId: "cortes", name: "Corte + finalização (escova)", description: "Corte pensado para o seu rosto, textura e rotina, com escova.", priceCents: 9000, durationMin: 75, priceFrom: true },
   { id: "escova", categoryId: "cortes", name: "Escova", description: "Escova modelada com volume e movimento.", priceCents: 4000, durationMin: 50, priceFrom: true },
   { id: "coloracao-raiz", categoryId: "cor", name: "Coloração (raiz)", description: "Retoque da cor na raiz, com brilho uniforme.", priceCents: 11000, durationMin: 90, priceFrom: true },

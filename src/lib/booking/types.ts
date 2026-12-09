@@ -22,6 +22,8 @@ export interface Service {
   durationFromMin?: number;
   /** Preço "a partir de". */
   priceFrom?: boolean;
+  /** Sem horário fixo (ex.: pacote): não entra na agenda, é combinado pelo WhatsApp. */
+  byArrangement?: boolean;
   image?: string;
 }
 

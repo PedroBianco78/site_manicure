@@ -307,6 +307,7 @@ function PickServices({ selected, onToggle }: { selected: string[]; onToggle: (i
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 {SERVICES.filter((s) => s.categoryId === c.id).map((s, i) => {
+                  if (s.byArrangement) return <ArrangeCard key={s.id} s={s} delay={i * 60} />;
                   const on = selected.includes(s.id);
                   return (
                     <Reveal key={s.id} variant="up" delay={i * 60}>
@@ -345,6 +346,30 @@ function PickServices({ selected, onToggle }: { selected: string[]; onToggle: (i
         </div>
       ))}
     </div>
+  );
+}
+
+/** Serviço sem horário fixo (ex.: pacote mensal): abre o WhatsApp com a mensagem pronta. */
+function ArrangeCard({ s, delay }: { s: Service; delay: number }) {
+  const text = `Olá, Andréa! Tenho interesse no *${s.name}* (${formatBRL(s.priceCents)}). Podemos combinar os dias e horários?`;
+  const href = whatsappHref ? `${whatsappHref}?text=${encodeURIComponent(text)}` : undefined;
+  return (
+    <Reveal variant="up" delay={delay}>
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="chamfer deco-border flex w-full items-center gap-4 p-4 text-left transition-all duration-300 [--deco-fill:var(--c-blush)] hover:-translate-y-0.5 hover:[--deco-fill:white]"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold">{s.name}</p>
+          <p className="mt-0.5 text-xs text-muted">
+            {formatBRL(s.priceCents)} · horário a combinar pelo WhatsApp
+          </p>
+        </div>
+        <MessageCircle className="size-5 shrink-0 text-rose" />
+      </a>
+    </Reveal>
   );
 }
 

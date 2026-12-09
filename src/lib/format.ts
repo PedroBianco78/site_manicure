@@ -24,7 +24,8 @@ export function initials(name: string) {
 }
 
 /** Duração exibida de um serviço: "1h" ou, se variar, "3h a 4h". */
-export function formatServiceDuration(s: { durationMin: number; durationFromMin?: number }) {
+export function formatServiceDuration(s: { durationMin: number; durationFromMin?: number; byArrangement?: boolean }) {
+  if (s.byArrangement) return "Horário a combinar";
   return s.durationFromMin && s.durationFromMin < s.durationMin
     ? `${formatDuration(s.durationFromMin)} a ${formatDuration(s.durationMin)}`
     : formatDuration(s.durationMin);

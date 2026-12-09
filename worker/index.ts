@@ -133,7 +133,7 @@ async function createRequest(req: Request, env: Env) {
   if (name.length < 2 || name.length > 80) return json({ error: "Informe seu nome." }, 400);
   if (phoneDigits.length < 10 || phoneDigits.length > 13) return json({ error: "Informe um WhatsApp válido com DDD." }, 400);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return json({ error: "Data ou horário inválido." }, 400);
-  const services = SERVICES.filter((s) => ids.includes(s.id));
+  const services = SERVICES.filter((s) => ids.includes(s.id) && !s.byArrangement);
   if (!services.length || services.length !== ids.length || ids.length > 10) return json({ error: "Escolha serviços válidos." }, 400);
 
   // duração: o máximo de cada serviço (reserva o tempo suficiente)
