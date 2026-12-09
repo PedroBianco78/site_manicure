@@ -97,7 +97,10 @@ export interface CalendarEvent {
   summary?: string;
   description?: string;
   colorId?: string;
+  /** "confirmed" | "tentative" | "cancelled" (evento apagado) */
+  status?: string;
   start?: { dateTime?: string };
+  end?: { dateTime?: string };
   extendedProperties?: { private?: Record<string, string> };
 }
 

@@ -48,7 +48,7 @@ function totals(services: Service[]) {
 const durationLabel = (min: number, max: number) =>
   !max ? "—" : min < max ? `${formatDuration(min)} a ${formatDuration(max)}` : formatDuration(max);
 
-function buildMessage(a: { name: string; services: Service[]; date: Date; time: string; notes?: string; requested?: boolean }) {
+function buildMessage(a: { name: string; services: Service[]; date: Date; time: string; notes?: string; requested?: boolean; track?: string }) {
   const t = totals(a.services);
   const lines = [
     a.requested
@@ -63,6 +63,7 @@ function buildMessage(a: { name: string; services: Service[]; date: Date; time: 
     `*Valor estimado:* ${t.priceFrom ? "a partir de " : ""}${formatBRL(t.priceCents)}`,
   ];
   if (a.notes?.trim()) lines.push(`*Observações:* ${a.notes.trim()}`);
+  if (a.track) lines.push(``, `Acompanhar o pedido: ${a.track}`);
   lines.push(``, a.requested ? `Fico no aguardo da confirmação!` : `Esse horário está disponível?`);
   return lines.join("\n");
 }
@@ -94,7 +95,7 @@ const busyToAppointments = (date: Date, busy: { start: number; end: number }[]):
     status: "confirmado",
   }));
 
-type Done = { kind: "whatsapp"; url: string } | { kind: "request"; url: string };
+type Done = { kind: "whatsapp"; url: string } | { kind: "request"; url: string; track?: string };
 
 function BookingPage() {
   const [step, setStep] = useState(0);
@@ -210,11 +211,12 @@ function BookingPage() {
               services={selected}
               date={date}
               time={time}
-              onDone={(contact) => {
+              onDone={(contact, trackPath) => {
+                const track = trackPath ? `${window.location.origin}${trackPath}` : undefined;
                 const url = `${whatsappHref}?text=${encodeURIComponent(
-                  buildMessage({ ...contact, services: selected, date, time, requested: true }),
+                  buildMessage({ ...contact, services: selected, date, time, requested: true, track }),
                 )}`;
-                setDone({ kind: "request", url });
+                setDone({ kind: "request", url, track: trackPath });
                 window.scrollTo({ top: 0 });
               }}
               onTaken={() => {
@@ -573,7 +575,7 @@ function RequestForm({
   services: Service[];
   date: Date;
   time: string;
-  onDone: (c: RequestContact) => void;
+  onDone: (c: RequestContact, track?: string) => void;
   onTaken: () => void;
 }) {
   const form = useForm<RequestContact>({ resolver: zodResolver(requestSchema) });
@@ -596,7 +598,7 @@ function RequestForm({
       turnstileToken: token || undefined,
     });
     setSending(false);
-    if (res.ok) onDone(c);
+    if (res.ok) onDone(c, res.track);
     else setError({ message: res.error, taken: res.taken });
   });
 
@@ -604,7 +606,7 @@ function RequestForm({
     <Reveal variant="up" className="max-w-xl">
       <p className="text-muted">
         Seu pedido vai direto para a agenda da Andréa e o horário fica <strong className="text-plum">reservado</strong> até ela
-        confirmar. Você recebe a confirmação pelo WhatsApp.
+        confirmar. Você recebe a confirmação pelo WhatsApp e pode acompanhar o pedido por um link.
       </p>
       <form onSubmit={submit} className="mt-8 space-y-5 chamfer chamfer-lg deco-border p-6 md:p-8" noValidate>
         <div className="space-y-2">
@@ -680,8 +682,9 @@ function Sent({ done, services, date, time }: { done: Done; services: Service[];
             <p className="mt-4 text-muted">
               {request ? (
                 <>
-                  O pedido já está na agenda da Andréa, aguardando a confirmação dela. Para agilizar, avise pelo{" "}
-                  <strong className="text-plum">WhatsApp</strong> — a mensagem já vem pronta.
+                  O pedido já está na agenda da Andréa, aguardando a confirmação dela. Avise pelo{" "}
+                  <strong className="text-plum">WhatsApp</strong> (a mensagem já vem pronta, com o link para acompanhar o pedido). A
+                  confirmação chega por lá.
                 </>
               ) : (
                 <>
@@ -700,9 +703,17 @@ function Sent({ done, services, date, time }: { done: Done; services: Service[];
                   <MessageCircle /> {request ? "Avisar a Andréa no WhatsApp" : "Abrir o WhatsApp de novo"}
                 </a>
               </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link to="/">Voltar ao início</Link>
-              </Button>
+              {request && done.track ? (
+                <Button asChild variant="outline" size="lg">
+                  <a href={done.track}>
+                    <CalendarCheck /> Acompanhar meu pedido
+                  </a>
+                </Button>
+              ) : (
+                <Button asChild variant="outline" size="lg">
+                  <Link to="/">Voltar ao início</Link>
+                </Button>
+              )}
             </div>
           </Reveal>
         </div>

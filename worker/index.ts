@@ -5,6 +5,7 @@
  *   GET  /api/availability?date=yyyy-MM-dd  → intervalos ocupados do dia (sem detalhes dos eventos)
  *   POST /api/request                       → cria um PEDIDO provisório na agenda da Andréa
  *   GET  /api/decision?e=…&a=accept|decline&s=…  → link assinado para a Andréa aceitar/recusar
+ *   GET  /api/status?e=…&s=…                  → situação do pedido para a cliente (link assinado)
  *
  * Todo o resto do site é servido pelos arquivos estáticos (pasta dist).
  * Se os segredos do Google não estiverem configurados, as rotas respondem
@@ -12,7 +13,7 @@
  */
 import { DAYS_OFF, HOURS, SERVICES, SITE, TIME_ZONE, UTC_OFFSET } from "../src/data/catalog";
 import { formatBRL, formatDuration } from "../src/lib/format";
-import { deleteEvent, freeBusy, type GoogleEnv, getEvent, insertEvent, patchEvent } from "./google";
+import { type CalendarEvent, deleteEvent, freeBusy, type GoogleEnv, getEvent, insertEvent, patchEvent } from "./google";
 
 interface Env extends GoogleEnv {
   ASSETS: Fetcher;
@@ -162,7 +163,8 @@ async function createRequest(req: Request, env: Env) {
 
   const names = services.map((s) => s.name).join(", ");
   const durLabel = durationMin < duration ? `${formatDuration(durationMin)} a ${formatDuration(duration)}` : formatDuration(duration);
-  const waClient = `https://wa.me/${phoneDigits.length <= 11 ? `55${phoneDigits}` : phoneDigits}`;
+  const waNumber = phoneDigits.length <= 11 ? `55${phoneDigits}` : phoneDigits;
+  const waClient = `https://wa.me/${waNumber}`;
 
   const event = await insertEvent(env, {
     summary: `⏳ PEDIDO — ${name} — ${names}`,
@@ -171,7 +173,7 @@ async function createRequest(req: Request, env: Env) {
     start: { dateTime: `${date}T${time}:00${UTC_OFFSET}`, timeZone: TIME_ZONE },
     end: { dateTime: `${date}T${minToTime(end)}:00${UTC_OFFSET}`, timeZone: TIME_ZONE },
     description: "(montando links…)",
-    extendedProperties: { private: { siteStatus: "pending", source: "site", clientName: name, services: names } },
+    extendedProperties: { private: { siteStatus: "pending", source: "site", clientName: name, clientPhone: waNumber, services: names } },
   });
 
   // links de aceitar/recusar (assinados com o id do evento)
@@ -193,18 +195,84 @@ async function createRequest(req: Request, env: Env) {
   ].join("\n");
   await patchEvent(env, event.id, { description });
 
-  return json({ ok: true });
+  // link para a cliente acompanhar o pedido (assinado, só abre este pedido)
+  const track = `/pedido?e=${encodeURIComponent(event.id)}&s=${await sign(env, `${event.id}.track`)}`;
+  return json({ ok: true, track });
 }
 
-function page(title: string, message: string, ok = true) {
-  const color = ok ? "#5A2E3A" : "#A35A66";
+/* ------------------------------------------------------------ mensagens para a cliente */
+
+const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+
+/** Data e hora locais de um evento: { date: "2026-12-10", time: "14:00", label: "quinta, 10/12, às 14:00" }. */
+function whenOf(event: CalendarEvent) {
+  const iso = event.start?.dateTime;
+  if (!iso) return null;
+  const local = new Date(Date.parse(iso) + OFFSET_MIN * 60_000);
+  const date = local.toISOString().slice(0, 10);
+  const time = `${pad(local.getUTCHours())}:${pad(local.getUTCMinutes())}`;
+  const endIso = event.end?.dateTime;
+  const endLocal = endIso ? new Date(Date.parse(endIso) + OFFSET_MIN * 60_000) : null;
+  const end = endLocal ? `${pad(endLocal.getUTCHours())}:${pad(endLocal.getUTCMinutes())}` : undefined;
+  const label = `${WEEKDAYS[local.getUTCDay()]}, ${pad(local.getUTCDate())}/${pad(local.getUTCMonth() + 1)}, às ${time.replace(":00", "h")}`;
+  return { date, time, end, label };
+}
+
+/** WhatsApp da cliente: guardado no evento ou, nos pedidos antigos, lido da descrição. */
+function clientPhoneOf(event: CalendarEvent) {
+  const saved = event.extendedProperties?.private?.clientPhone;
+  if (saved) return saved;
+  return event.description?.match(/wa\.me\/(\d{10,15})/)?.[1] ?? "";
+}
+
+const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
+
+function confirmText(client: string, services: string, when: string) {
+  return [
+    `Olá, ${firstName(client)}! Aqui é a Andréa 💕`,
+    ``,
+    `Seu horário está *confirmado*:`,
+    `*${services}*`,
+    `📅 ${when.charAt(0).toUpperCase()}${when.slice(1)}`,
+    `📍 ${SITE.address}`,
+    ``,
+    `Se precisar remarcar, é só me avisar por aqui. Até lá!`,
+  ].join("\n");
+}
+
+function declineText(client: string, services: string, when: string, origin: string) {
+  return [
+    `Olá, ${firstName(client)}! Aqui é a Andréa 💕`,
+    ``,
+    `Infelizmente não vou conseguir atender ${when ? `${/^(sábado|domingo)/.test(when) ? "no" : "na"} ${when}` : "no horário que você pediu"} (${services}).`,
+    `Podemos combinar outro horário? Me diga o melhor dia para você, ou escolha um novo horário pelo site: ${origin}/agendar`,
+  ].join("\n");
+}
+
+/* ------------------------------------------------------------ página de resposta (aceitar/recusar) */
+
+const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+function page(title: string, message: string, ok = true, action?: { href: string; label: string }) {
+  const color = ok ? "#5F3A46" : "#B0566B";
+  const button = action
+    ? `<a class="btn" href="${esc(action.href)}" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>${esc(action.label)}</a>
+<p class="hint">Abre o WhatsApp da cliente com a mensagem pronta — é só tocar em enviar.</p>`
+    : "";
   return new Response(
     `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} — ${SITE.name}</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FBF5F2;font-family:system-ui,sans-serif;color:#3B2A2E}
-.card{max-width:420px;margin:24px;padding:36px 28px;border-radius:28px;background:#fff;box-shadow:0 24px 60px -24px rgba(163,90,102,.35);text-align:center}
-h1{font-family:Georgia,serif;font-weight:400;color:${color};margin:0 0 12px}p{line-height:1.6;color:#6b5458}</style></head>
-<body><div class="card"><h1>${title}</h1><p>${message}</p></div></body></html>`,
+<title>${esc(title)} — ${SITE.name}</title><link rel="icon" href="/favicon.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FFF8F7;font-family:system-ui,sans-serif;color:#4A3338}
+.card{max-width:440px;margin:24px;padding:40px 30px;background:#fff;text-align:center;border:1px solid #DCAB9D;
+clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% calc(100% - 22px),calc(100% - 22px) 100%,22px 100%,0 calc(100% - 22px),0 22px)}
+.logo{width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 1px #DCAB9D,0 0 0 4px #fff,0 0 0 5px #DCAB9D33}
+h1{font-family:"Bodoni Moda",Georgia,serif;font-weight:400;color:${color};margin:18px 0 12px;font-size:1.7rem}
+p{line-height:1.6;color:#7a6266;margin:0}
+.btn{margin-top:26px;display:inline-flex;align-items:center;gap:10px;padding:16px 26px;background:#5F3A46;color:#FFF8F7;text-decoration:none;
+font-weight:600;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;
+clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+.btn:hover{background:#B0566B}.hint{margin-top:12px;font-size:.8rem}</style></head>
+<body><div class="card"><img class="logo" src="/favicon.png" alt=""><h1>${esc(title)}</h1><p>${esc(message)}</p>${button}</div></body></html>`,
     { status: ok ? 200 : 400, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
   );
 }
@@ -218,29 +286,78 @@ async function decision(url: URL, env: Env) {
     return page("Link inválido", "Este link não é válido ou foi alterado.", false);
   }
 
-  let event;
+  let event: CalendarEvent;
   try {
     event = await getEvent(env, id);
   } catch {
     return page("Pedido não encontrado", "Este pedido já foi recusado ou removido da agenda.", false);
   }
-  const status = event.extendedProperties?.private?.siteStatus;
-  if (status !== "pending") {
-    return page("Pedido já respondido", status === "confirmed" ? "Este horário já tinha sido confirmado." : "Este pedido já foi respondido.");
-  }
+  if (event.status === "cancelled") return page("Pedido não encontrado", "Este pedido já foi recusado ou removido da agenda.", false);
 
   const client = event.extendedProperties?.private?.clientName ?? "Cliente";
   const services = event.extendedProperties?.private?.services ?? "";
+  const phone = clientPhoneOf(event);
+  const when = whenOf(event)?.label ?? "";
+  const wa = (text: string) => (phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : "");
+  const notify = (text: string, label: string) => (phone ? { href: wa(text), label } : undefined);
+
+  const status = event.extendedProperties?.private?.siteStatus;
+  if (status !== "pending") {
+    if (status === "confirmed") {
+      return page("Horário já confirmado", `O horário de ${client} já estava confirmado.`, true, notify(confirmText(client, services, when), `Avisar ${firstName(client)} no WhatsApp`));
+    }
+    return page("Pedido já respondido", "Este pedido já foi respondido.");
+  }
+
   if (action === "accept") {
     await patchEvent(env, id, {
       summary: `✅ ${client} — ${services}`,
       colorId: "10", // verde: confirmado
       extendedProperties: { private: { siteStatus: "confirmed" } },
     });
-    return page("Horário confirmado ✅", `O horário de ${client} foi confirmado na sua agenda. Avise a cliente pelo WhatsApp (o link está no evento).`);
+    return page(
+      "Horário confirmado ✅",
+      `O horário de ${client} (${when}) foi confirmado na sua agenda. Agora avise a cliente:`,
+      true,
+      notify(confirmText(client, services, when), `Avisar ${firstName(client)} no WhatsApp`),
+    );
   }
   await deleteEvent(env, id);
-  return page("Pedido recusado", `O pedido de ${client} foi removido da agenda e o horário ficou livre de novo.`);
+  return page(
+    "Pedido recusado",
+    `O pedido de ${client} foi removido da agenda e o horário ficou livre de novo. Que tal sugerir outro horário?`,
+    true,
+    notify(declineText(client, services, when, url.origin), "Sugerir outro horário"),
+  );
+}
+
+/* ------------------------------------------------------------ acompanhamento do pedido (cliente) */
+
+async function requestStatus(url: URL, env: Env) {
+  if (!isConfigured(env)) return json({ configured: false }, 503);
+  const id = url.searchParams.get("e") ?? "";
+  const sig = url.searchParams.get("s") ?? "";
+  if (!id || !(await verify(env, `${id}.track`, sig))) return json({ error: "Link inválido." }, 403);
+
+  let event: CalendarEvent | null = null;
+  try {
+    event = await getEvent(env, id);
+  } catch (err) {
+    // 404/410 = o evento foi apagado (pedido recusado)
+    if (!/: (404|410) /.test(String(err))) throw err;
+  }
+  if (!event || event.status === "cancelled") return json({ status: "declined" });
+
+  const p = event.extendedProperties?.private ?? {};
+  const when = whenOf(event);
+  return json({
+    status: p.siteStatus === "confirmed" ? "confirmed" : "pending",
+    name: firstName(p.clientName ?? ""),
+    services: p.services ?? "",
+    date: when?.date,
+    time: when?.time,
+    end: when?.end,
+  });
 }
 
 export default {
@@ -250,6 +367,7 @@ export default {
       if (url.pathname === "/api/availability" && req.method === "GET") return await availability(url, env);
       if (url.pathname === "/api/request" && req.method === "POST") return await createRequest(req, env);
       if (url.pathname === "/api/decision" && req.method === "GET") return await decision(url, env);
+      if (url.pathname === "/api/status" && req.method === "GET") return await requestStatus(url, env);
       if (url.pathname.startsWith("/api/")) return json({ error: "não encontrado" }, 404);
     } catch (err) {
       console.error(err);
