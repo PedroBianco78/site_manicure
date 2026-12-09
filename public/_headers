@@ -5,6 +5,13 @@
 /index.html
   Cache-Control: no-cache
 
+# app (PWA): sempre a versão mais nova do service worker e do manifesto
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
+
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

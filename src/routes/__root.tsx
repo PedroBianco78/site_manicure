@@ -1,6 +1,7 @@
 import { createRootRoute, type ErrorComponentProps, HeadContent, Link, Outlet } from "@tanstack/react-router";
 import { CustomCursor } from "@/components/fx/CustomCursor";
 import { FxLayer } from "@/components/fx/FxLayer";
+import { InstallApp } from "@/components/site/InstallApp";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -28,6 +29,7 @@ function Root() {
       <Outlet />
       <FxLayer />
       <CustomCursor />
+      <InstallApp />
     </>
   );
 }

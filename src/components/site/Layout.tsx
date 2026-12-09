@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarClock, Instagram, Mail, MapPin, Menu, MessageCircle, Phone, X } from "lucide-react";
+import { CalendarClock, Download, Instagram, Mail, MapPin, Menu, MessageCircle, Phone, X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { DecoFan, Diamond, Sunburst } from "@/components/fx/artdeco";
 import { Magnetic } from "@/components/fx/interactions";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { PREVIEW, SITE, whatsappHref } from "@/data/site";
 import { useTracked } from "@/lib/booking/tracking";
 import { cn } from "@/lib/utils";
+import { openInstall } from "./InstallApp";
 import { Logo, LogoEmblem } from "./Logo";
 
 const NAV = [
@@ -231,8 +232,13 @@ function Footer() {
           </ul>
         </div>
       </div>
-      <div className="mx-auto max-w-site border-t border-cream/10 px-6 py-6 text-xs text-cream/50 md:px-10">
-        © {new Date().getFullYear()} {SITE.fullName}. Todos os direitos reservados.
+      <div className="mx-auto flex max-w-site flex-col gap-3 border-t border-cream/10 px-6 py-6 text-xs text-cream/50 sm:flex-row sm:items-center sm:justify-between md:px-10">
+        <span>
+          © {new Date().getFullYear()} {SITE.fullName}. Todos os direitos reservados.
+        </span>
+        <button type="button" onClick={openInstall} className="inline-flex items-center gap-2 self-start font-semibold tracking-[0.14em] text-gold uppercase hover:text-cream sm:self-auto">
+          <Download className="size-3.5" /> Instalar o app
+        </button>
       </div>
     </footer>
   );

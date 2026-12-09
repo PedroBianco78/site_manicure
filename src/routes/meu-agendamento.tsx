@@ -1,12 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarCheck, CalendarX2 } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { CalendarCheck, CalendarX2, ClipboardPaste } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LiveBackground } from "@/components/fx/decor";
 import { Reveal } from "@/components/fx/Reveal";
 import { Layout } from "@/components/site/Layout";
 import { RequestTracker } from "@/components/site/RequestTracker";
 import { Button } from "@/components/ui/button";
-import { useTracked } from "@/lib/booking/tracking";
+import { Input } from "@/components/ui/input";
+import { parseTrackPath, useTracked } from "@/lib/booking/tracking";
 import { fmt } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
@@ -87,6 +88,72 @@ function Empty() {
           </Button>
         </div>
       </Reveal>
+      <Reveal variant="up" delay={340}>
+        <PasteLink />
+      </Reveal>
     </>
+  );
+}
+
+/**
+ * "Colar link do pedido": para quem pediu em outro aparelho ou navegador
+ * (no iPhone, o app instalado não enxerga o que foi salvo no Safari).
+ */
+function PasteLink() {
+  const navigate = useNavigate();
+  const [value, setValue] = useState("");
+  const [error, setError] = useState(false);
+
+  const open = (text: string) => {
+    const ids = parseTrackPath(text.trim());
+    if (!ids) return setError(true);
+    navigate({ to: "/pedido", search: ids });
+  };
+  const paste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      setValue(text);
+      open(text);
+    } catch {
+      setError(false);
+    }
+  };
+
+  return (
+    <form
+      onSubmit={(ev) => {
+        ev.preventDefault();
+        open(value);
+      }}
+      className="chamfer chamfer-lg deco-border mt-12 p-6 text-left [--deco-fill:color-mix(in_oklab,var(--c-cream)_94%,white)]"
+    >
+      <p className="text-sm font-semibold text-plum">Já pediu um horário em outro aparelho?</p>
+      <p className="mt-1 text-xs leading-relaxed text-muted">
+        Cole aqui o link “Acompanhar o pedido”, que foi junto na mensagem que você mandou para a Andréa no WhatsApp.
+      </p>
+      <div className="mt-4 flex gap-2">
+        <Input
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setError(false);
+          }}
+          placeholder="Cole o link aqui"
+          inputMode="url"
+          aria-invalid={error}
+          className="h-11 flex-1 rounded-none border-0 border-b border-gold/60 bg-white/70 shadow-none focus-visible:border-plum focus-visible:ring-0"
+        />
+        {value ? (
+          <Button type="submit" className="shrink-0">
+            Abrir
+          </Button>
+        ) : (
+          <Button type="button" variant="outline" onClick={paste} className="shrink-0" aria-label="Colar da área de transferência">
+            <ClipboardPaste /> Colar
+          </Button>
+        )}
+      </div>
+      {error && <p className="mt-2 text-xs text-rose">Esse não parece ser um link de acompanhamento. Confira se copiou o link inteiro.</p>}
+    </form>
   );
 }

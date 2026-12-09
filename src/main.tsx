@@ -16,6 +16,13 @@ declare module "@tanstack/react-router" {
   }
 }
 
+// App instalável (PWA): registra o service worker só no site publicado.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
+  });
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <RouterProvider router={router} />
