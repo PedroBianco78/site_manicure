@@ -299,6 +299,15 @@ function HowItWorks() {
 
 /* ---------------------------------------------------------------- instagram e avaliações */
 
+/** Prévia do portfólio na página inicial: alterna unhas e cabelo (até 6 fotos). */
+function homeWork() {
+  const unhas = PORTFOLIO.filter((p) => p.world === "unhas");
+  const cabelo = PORTFOLIO.filter((p) => p.world === "cabelo");
+  const mix = [];
+  for (let i = 0; i < 3; i++) mix.push(...[unhas[i], cabelo[i]].filter(Boolean));
+  return mix.length >= 6 ? mix.slice(0, 6) : PORTFOLIO.slice(0, 6);
+}
+
 /** Trabalhos recentes: fotos do portfólio (ou, se não houver, posts do Instagram). */
 function WorkSection() {
   return (
@@ -315,7 +324,7 @@ function WorkSection() {
         }
       />
       <div className="mx-auto mt-12 max-w-site">
-        {PORTFOLIO.length > 0 ? <PortfolioGallery items={PORTFOLIO.slice(0, 6)} /> : <InstagramPosts limit={3} />}
+        {PORTFOLIO.length > 0 ? <PortfolioGallery items={homeWork()} /> : <InstagramPosts limit={3} />}
       </div>
     </section>
   );
