@@ -123,7 +123,7 @@ Tudo fica centralizado em `src/data/site.ts`.
 | E-mail | **real**: andrea_bianco@outlook.com | — |
 | Instagram | **real**: @dea_bianco | links de posts para o portfólio |
 | Serviços, preços e durações | provisório | lista real de unhas e cabelo |
-| Horário de funcionamento | 8h às 20h (confirmado); dias: terça a sábado (a confirmar) | dias da semana |
+| Horário de funcionamento | terça a sábado, 8h às 20h (confirmado) | — |
 | Foto da Andrea | ausente (há um monograma no lugar) | 1 foto vertical |
 | Fotos de trabalhos | ausentes | fotos por categoria |
 | Posts do Instagram | ausentes | links dos posts |

@@ -90,7 +90,7 @@ export const INSTAGRAM_POSTS: string[] = [];
 
 
 
-/** Horário de funcionamento: 8h às 20h (confirmado). Dias: terça a sábado (confirmar com a Andréa). */
+/** Horário de funcionamento: terça a sábado, 8h às 20h (confirmado). */
 export const HOURS: BusinessHours[] = [
   { weekday: 0, open: false, start: "08:00", end: "20:00" },
   { weekday: 1, open: false, start: "08:00", end: "20:00" },
@@ -117,13 +117,12 @@ export const STEPS = [
 ];
 
 export const ABOUT = {
-  /** PROVISÓRIO — texto de apresentação. */
   title: "Cuidado que começa nas mãos e vai até os fios",
   paragraphs: [
-    "Andréa Bianco é manicure e cabeleireira, e une os dois cuidados para que você saia completa: unhas impecáveis e cabelo do jeito que você gosta.",
+    "São 30 anos cuidando de unhas e 10 anos dedicados aos cabelos. Andréa Bianco une as duas experiências para que você saia completa: unhas impecáveis e cabelo do jeito que você gosta.",
     "Cada atendimento é feito com calma, atenção aos detalhes e produtos de qualidade, para que o resultado combine com você e dure.",
   ],
-  highlights: ["Unhas", "Cabelo", "Atendimento personalizado"],
+  highlights: ["30 anos de unhas", "10 anos de cabelo", "Atendimento personalizado"],
 };
 
 /** Fuso horário da Andréa (Brasil sem horário de verão: UTC-3 fixo). */
