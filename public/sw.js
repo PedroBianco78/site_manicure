@@ -6,10 +6,10 @@
  *  - /assets/* (arquivos com nome único a cada versão): podem ficar guardados;
  *  - ao publicar uma versão nova, este arquivo muda (VERSION) e o app troca sozinho.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `ab-pages-${VERSION}`;
 const STATIC = `ab-static-${VERSION}`;
-const PRECACHE = ["/offline.html", "/icons/icon-192.png", "/favicon.png"];
+const PRECACHE = ["/offline", "/icons/icon-192.png", "/favicon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(STATIC).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -48,7 +48,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(async () => (await caches.match("/", { cacheName: PAGES })) || (await caches.match("/offline.html"))),
+        .catch(async () => (await caches.match("/", { cacheName: PAGES })) || (await caches.match("/offline"))),
     );
     return;
   }

@@ -49,17 +49,17 @@ export function RequestTracker({ e, s }: { e: string; s: string }) {
     };
   }, [data?.status, load]);
 
-  return !data ? <LoaderCircle className="mx-auto size-8 animate-spin text-rose" /> : <StatusView data={data} checking={checking} onRefresh={load} />;
+  return !data ? <LoaderCircle className="mx-auto size-8 animate-spin text-rose" /> : <StatusView data={data} checking={checking} onRefresh={load} wa={whatsMessage(data, e, s)} />;
 }
 
 const STEPS = ["Pedido enviado", "Andréa confirma", "Seu momento"];
 
-function StatusView({ data, checking, onRefresh }: { data: RequestStatus; checking: boolean; onRefresh: () => void }) {
+function StatusView({ data, checking, onRefresh, wa }: { data: RequestStatus; checking: boolean; onRefresh: () => void; wa: string }) {
   if (data.status === "invalid") {
     return (
       <Message icon={<XCircle />} script="ops!" title="Link inválido">
         Este link de acompanhamento não é válido. Confira se copiou o endereço inteiro ou fale com a Andréa pelo WhatsApp.
-        <Actions whatsapp />
+        <Actions wa={wa} />
       </Message>
     );
   }
@@ -79,7 +79,7 @@ function StatusView({ data, checking, onRefresh }: { data: RequestStatus; checki
     return (
       <Message icon={<XCircle />} script="que pena" title="Esse horário não deu certo">
         A Andréa não vai conseguir atender no horário pedido. Escolha outro horário ou fale com ela pelo WhatsApp.
-        <Actions whatsapp book />
+        <Actions wa={wa} book />
       </Message>
     );
   }
@@ -168,9 +168,9 @@ function StatusView({ data, checking, onRefresh }: { data: RequestStatus; checki
               {checking ? <LoaderCircle className="animate-spin" /> : <RefreshCw />} Atualizar agora
             </Button>
           )}
-          {whatsappHref && (
+          {wa && (
             <Button asChild variant="outline" size="lg">
-              <a href={whatsappHref} target="_blank" rel="noreferrer">
+              <a href={wa} target="_blank" rel="noreferrer">
                 <MessageCircle /> Falar com a Andréa
               </a>
             </Button>
@@ -198,7 +198,7 @@ function Message({ icon, script, title, children }: { icon: ReactNode; script: s
   );
 }
 
-function Actions({ whatsapp, book }: { whatsapp?: boolean; book?: boolean }) {
+function Actions({ wa, book }: { wa?: string; book?: boolean }) {
   return (
     <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
       {book && (
@@ -208,15 +208,50 @@ function Actions({ whatsapp, book }: { whatsapp?: boolean; book?: boolean }) {
           </Link>
         </Button>
       )}
-      {whatsapp && whatsappHref && (
+      {wa && (
         <Button asChild variant="outline" size="lg">
-          <a href={whatsappHref} target="_blank" rel="noreferrer">
+          <a href={wa} target="_blank" rel="noreferrer">
             <MessageCircle /> Falar com a Andréa
           </a>
         </Button>
       )}
     </div>
   );
+}
+
+/**
+ * Link do WhatsApp com a mensagem pronta (serviço, dia, horário e link do pedido),
+ * para a cliente cobrar a Andréa caso ela ainda não tenha visto a agenda.
+ */
+function whatsMessage(data: RequestStatus, e: string, s: string) {
+  if (!whatsappHref) return "";
+  const link = `${window.location.origin}/pedido?${new URLSearchParams({ e, s })}`;
+  const wa = (lines: string[]) => `${whatsappHref}?text=${encodeURIComponent(lines.join("\n"))}`;
+
+  if (data.status === "declined") {
+    return wa(["Oi, Andréa! Meu pedido de horário pelo site não deu certo. Teria outro horário pra mim?", "", `Pedido: ${link}`]);
+  }
+  if (data.status !== "pending" && data.status !== "confirmed") return whatsappHref;
+
+  const details = [`*${data.services}*`];
+  if (data.date) {
+    const day = fmt(parseDay(data.date), "EEEE, d 'de' MMMM");
+    details.push(day.charAt(0).toUpperCase() + day.slice(1));
+  }
+  if (data.time) details.push(`Das ${data.time}${data.end ? ` às ${data.end}` : ""}`);
+  if (data.name) details.push(`Nome: ${data.name}`);
+
+  return data.status === "pending"
+    ? wa([
+        "Oi, Andréa! Fiz um pedido de horário pelo site e ele ainda está aguardando sua confirmação:",
+        "",
+        ...details,
+        "",
+        `Pedido: ${link}`,
+        "",
+        "Consegue confirmar pra mim? Obrigada!",
+      ])
+    : wa(["Oi, Andréa! Sobre o meu horário confirmado:", "", ...details, "", `Pedido: ${link}`]);
 }
 
 /** "2026-12-10" → Date local (meio-dia, para não mudar de dia por fuso). */
