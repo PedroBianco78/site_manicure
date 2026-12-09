@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarCheck, CalendarPlus, Clock, Hourglass, LoaderCircle, MapPin, MessageCircle, RefreshCw, XCircle } from "lucide-react";
+import { Check, CalendarCheck, CalendarPlus, Clock, Link2, Hourglass, LoaderCircle, MapPin, MessageCircle, RefreshCw, XCircle } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Reveal } from "@/components/fx/Reveal";
 import { Button } from "@/components/ui/button";
@@ -49,12 +49,12 @@ export function RequestTracker({ e, s }: { e: string; s: string }) {
     };
   }, [data?.status, load]);
 
-  return !data ? <LoaderCircle className="mx-auto size-8 animate-spin text-rose" /> : <StatusView data={data} checking={checking} onRefresh={load} wa={whatsMessage(data, e, s)} />;
+  return !data ? <LoaderCircle className="mx-auto size-8 animate-spin text-rose" /> : <StatusView data={data} checking={checking} onRefresh={load} wa={whatsMessage(data, e, s)} link={trackLink(e, s)} />;
 }
 
 const STEPS = ["Pedido enviado", "Andréa confirma", "Seu momento"];
 
-function StatusView({ data, checking, onRefresh, wa }: { data: RequestStatus; checking: boolean; onRefresh: () => void; wa: string }) {
+function StatusView({ data, checking, onRefresh, wa, link }: { data: RequestStatus; checking: boolean; onRefresh: () => void; wa: string; link: string }) {
   if (data.status === "invalid") {
     return (
       <Message icon={<XCircle />} script="ops!" title="Link inválido">
@@ -176,9 +176,53 @@ function StatusView({ data, checking, onRefresh, wa }: { data: RequestStatus; ch
             </Button>
           )}
         </div>
+        <ShareLink link={link} services={data.services} />
       </Reveal>
     </>
   );
+}
+
+/** Copiar/compartilhar o link do pedido, para abrir em outro aparelho. */
+function ShareLink({ link, services }: { link: string; services: string }) {
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    if (isTouch && navigator.share) {
+      try {
+        await navigator.share({ title: `Meu pedido — ${SITE.name}`, text: `Acompanhar meu pedido (${services}):`, url: link });
+        return;
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      window.prompt("Copie o link do seu pedido:", link);
+      return;
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2500);
+  };
+  return (
+    <div className="mt-8 text-center">
+      <button
+        type="button"
+        onClick={share}
+        className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-rose uppercase underline-offset-4 hover:underline"
+      >
+        {copied ? <Check className="size-4" /> : <Link2 className="size-4" />}
+        {copied ? "Link copiado!" : "Copiar link do pedido"}
+      </button>
+      <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-muted">
+        Guarde este link para acompanhar o pedido em outro celular, computador ou no app.
+      </p>
+    </div>
+  );
+}
+
+function trackLink(e: string, s: string) {
+  return `${window.location.origin}/pedido?${new URLSearchParams({ e, s })}`;
 }
 
 function Message({ icon, script, title, children }: { icon: ReactNode; script: string; title: string; children: ReactNode }) {
@@ -225,7 +269,7 @@ function Actions({ wa, book }: { wa?: string; book?: boolean }) {
  */
 function whatsMessage(data: RequestStatus, e: string, s: string) {
   if (!whatsappHref) return "";
-  const link = `${window.location.origin}/pedido?${new URLSearchParams({ e, s })}`;
+  const link = trackLink(e, s);
   const wa = (lines: string[]) => `${whatsappHref}?text=${encodeURIComponent(lines.join("\n"))}`;
 
   if (data.status === "declined") {

@@ -129,7 +129,7 @@ function PasteLink() {
     >
       <p className="text-sm font-semibold text-plum">Já pediu um horário em outro aparelho?</p>
       <p className="mt-1 text-xs leading-relaxed text-muted">
-        Cole aqui o link “Acompanhar o pedido”, que foi junto na mensagem que você mandou para a Andréa no WhatsApp.
+        Cole aqui o link do pedido. Ele está no botão “Copiar link do pedido”, na tela do pedido do outro aparelho, e também na mensagem que você mandou para a Andréa no WhatsApp (“Acompanhar o pedido”).
       </p>
       <div className="mt-4 flex gap-2">
         <Input
