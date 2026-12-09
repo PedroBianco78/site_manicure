@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
-import { hasFinePointer, prefersReducedMotion } from "./motion";
+import { hasFinePointer, prefersReducedMotion, useFinePointer } from "./motion";
 
 /**
  * Camada única de partículas (um <canvas> fixo, sem bloquear cliques):
  *  - rastro de brilhos que segue o mouse (só computador);
- *  - explosão de brilhos e pétalas a cada toque/clique (celular e computador).
+ *  - explosão de brilhos e pétalas a cada clique.
+ * Só no computador (mouse): no celular os efeitos de toque deixavam a rolagem pesada.
  * O loop só roda enquanto existem partículas na tela.
  */
 
@@ -49,6 +50,11 @@ function drawPetal(ctx: CanvasRenderingContext2D, r: number) {
 }
 
 export function FxLayer() {
+  // celular/tablet (toque): sem camada de partículas
+  return useFinePointer() ? <Particles /> : null;
+}
+
+function Particles() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

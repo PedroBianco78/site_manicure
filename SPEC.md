@@ -49,7 +49,7 @@ Tem as mesmas funcionalidades do site do Fernando Werner (serviços, portfólio 
 | **Título animado** | topo da página inicial | As palavras do título surgem uma a uma, subindo com desfoque. |
 | **Faixa de serviços** | logo abaixo do topo | Nomes dos serviços rolando sem parar. A faixa pausa quando o cursor passa por cima. |
 | **Efeito de cursor** | computador | O cursor do sistema continua igual (seta e mãozinha). Por trás dele segue um **brilho rosado suave**, que fica mais intenso e dourado sobre botões e links, e o cursor deixa um **rastro de brilhos**. |
-| **Brilho ao tocar/clicar** | celular e computador | Cada toque ou clique solta uma pequena explosão de brilhos e pétalas no ponto tocado. |
+| **Brilho ao clicar** | só computador | Cada clique solta uma pequena explosão de brilhos e pétalas. Desligado no celular, porque deixava a rolagem pesada. |
 | **Botões magnéticos** | computador | Os botões principais são "puxados" levemente na direção do cursor. |
 | **Cartões com inclinação** | computador | Os cartões de especialidade inclinam em 3D acompanhando o cursor, com um reflexo de luz. |
 | **Revelar ao rolar** | todas as páginas | Seções, cartões e fotos surgem com movimento ao entrar na tela, em sequência. |
