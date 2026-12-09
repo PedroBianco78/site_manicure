@@ -43,7 +43,7 @@ function HomePage() {
 
 function Hero() {
   return (
-    <section className="relative -mt-24 flex min-h-[100svh] items-center overflow-hidden pt-24 md:-mt-28 md:pt-28">
+    <section className="relative -mt-24 flex min-h-[100svh] items-center overflow-hidden pt-24 pb-16 md:-mt-28 md:pt-28 md:pb-36">
       <LiveBackground />
       <HeroHands className="lg:left-[42%]" />
       <Sunburst className="absolute top-[56%] left-1/2 size-[64rem] -translate-x-1/2 -translate-y-1/2 opacity-[0.16] lg:left-[72%]" spin />
@@ -110,7 +110,7 @@ function Hero() {
 
       <a
         href="#mundos"
-        className="deco-label absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 text-[0.7rem] text-rose md:flex"
+        className="deco-label absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 text-[0.7rem] text-rose md:flex [@media(max-height:720px)]:hidden"
       >
         Descubra
         <span className="flex size-9 rotate-45 animate-float items-center justify-center border border-gold/70">
