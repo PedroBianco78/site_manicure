@@ -38,7 +38,7 @@ export const WORLDS: { id: World; label: string; headline: string; description: 
     id: "unhas",
     label: "Unhas",
     headline: "Mãos e pés impecáveis",
-    description: "Cutilagem caprichada, esmaltação que dura e unhas em gel com acabamento delicado.",
+    description: "Cutilagem caprichada, esmaltação tradicional ou em gel, spa dos pés e pacotes mensais.",
   },
   {
     id: "cabelo",
@@ -48,26 +48,31 @@ export const WORLDS: { id: World; label: string; headline: string; description: 
   },
 ];
 
-/** PROVISÓRIO — categorias de exemplo. */
+/** Categorias. Unhas: confirmadas com a Andréa. Cabelo: PROVISÓRIO. */
 export const CATEGORIES: Category[] = [
   { id: "maos", world: "unhas", name: "Mãos", tagline: "Manicure com acabamento impecável", icon: "hand" },
   { id: "pes", world: "unhas", name: "Pés", tagline: "Pedicure e spa para pés leves e bonitos", icon: "footprints" },
-  { id: "gel", world: "unhas", name: "Unhas em gel", tagline: "Alongamento e esmaltação que duram semanas", icon: "gem" },
+  { id: "gel", world: "unhas", name: "Esmaltação em gel", tagline: "Brilho que dura semanas, com remoção cuidadosa", icon: "gem" },
+  { id: "combos", world: "unhas", name: "Pé e mão", tagline: "Combos e pacote mensal para estar sempre impecável", icon: "sparkles" },
   { id: "cortes", world: "cabelo", name: "Cortes e escovas", tagline: "Formato e movimento que valorizam você", icon: "scissors" },
   { id: "cor", world: "cabelo", name: "Cor", tagline: "Coloração e mechas com brilho e personalidade", icon: "palette" },
   { id: "tratamentos", world: "cabelo", name: "Tratamentos", tagline: "Hidratação e reconstrução para fios saudáveis", icon: "droplets" },
 ];
 
-/** PROVISÓRIO — serviços, preços e durações de exemplo. */
+/**
+ * Serviços. Unhas: PREÇOS confirmados com a Andréa (durações ainda estimadas).
+ * Cabelo: PROVISÓRIO (preços e durações de exemplo).
+ */
 export const SERVICES: Service[] = [
-  { id: "manicure", categoryId: "maos", name: "Manicure", description: "Cutilagem, lixamento e esmaltação tradicional.", priceCents: 3500, durationMin: 45 },
-  { id: "esmalte-gel", categoryId: "maos", name: "Esmaltação em gel", description: "Brilho intenso e duração de até três semanas.", priceCents: 7000, durationMin: 60 },
-  { id: "spa-maos", categoryId: "maos", name: "Spa das mãos", description: "Esfoliação, hidratação profunda e manicure.", priceCents: 6000, durationMin: 60 },
+  { id: "manicure", categoryId: "maos", name: "Mão", description: "Cutilagem, lixamento e esmaltação tradicional.", priceCents: 4000, durationMin: 45 },
   { id: "pedicure", categoryId: "pes", name: "Pedicure", description: "Cutilagem, lixamento e esmaltação dos pés.", priceCents: 4000, durationMin: 50 },
-  { id: "spa-pes", categoryId: "pes", name: "Spa dos pés", description: "Escalda-pés, esfoliação, hidratação e pedicure.", priceCents: 7500, durationMin: 75 },
-  { id: "pe-mao", categoryId: "pes", name: "Pé e mão", description: "Manicure e pedicure no mesmo atendimento.", priceCents: 7000, durationMin: 90 },
-  { id: "alongamento", categoryId: "gel", name: "Alongamento em gel", description: "Unhas alongadas com formato e acabamento sob medida.", priceCents: 15000, durationMin: 150, durationFromMin: 120, priceFrom: true },
-  { id: "manutencao-gel", categoryId: "gel", name: "Manutenção do gel", description: "Reequilíbrio e nova esmaltação do alongamento.", priceCents: 10000, durationMin: 90 },
+  { id: "spa-pes", categoryId: "pes", name: "Spa dos pés", description: "Escalda-pés, esfoliação, hidratação e pedicure.", priceCents: 6000, durationMin: 75 },
+  { id: "esmalte-gel", categoryId: "gel", name: "Esmaltação em gel", description: "Brilho intenso e duração de até três semanas.", priceCents: 7000, durationMin: 60 },
+  { id: "remocao-gel-cutilagem", categoryId: "gel", name: "Remoção do gel + cutilagem", description: "Remoção cuidadosa da esmaltação em gel, com cutilagem.", priceCents: 5000, durationMin: 45 },
+  { id: "remocao-gel", categoryId: "gel", name: "Somente remoção do gel", description: "Remoção da esmaltação em gel, sem cutilagem.", priceCents: 2500, durationMin: 20 },
+  { id: "pe-mao", categoryId: "combos", name: "Pé e mão", description: "Manicure e pedicure no mesmo atendimento.", priceCents: 7000, durationMin: 90 },
+  { id: "pe-mao-gel", categoryId: "combos", name: "Pé e mão com esmaltação em gel", description: "Pedicure e manicure com esmaltação em gel.", priceCents: 12500, durationMin: 120 },
+  { id: "pacote-mensal", categoryId: "combos", name: "Pacote mensal pé e mão", description: "4 mãos e 2 pés no mês. Agende aqui a primeira visita e combine as demais com a Andréa.", priceCents: 20500, durationMin: 90 },
   { id: "corte", categoryId: "cortes", name: "Corte feminino", description: "Corte pensado para o seu rosto, textura e rotina.", priceCents: 9000, durationMin: 60, priceFrom: true },
   { id: "escova", categoryId: "cortes", name: "Escova", description: "Escova modelada com volume e movimento.", priceCents: 6000, durationMin: 50, priceFrom: true },
   { id: "coloracao", categoryId: "cor", name: "Coloração", description: "Cor uniforme e brilho duradouro.", priceCents: 15000, durationMin: 120, priceFrom: true },

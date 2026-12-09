@@ -141,7 +141,7 @@ function Worlds() {
           <p className="mx-auto mt-2 max-w-lg text-muted md:mx-0 md:mt-0 md:border-l md:border-gold/50 md:pl-6">{info.description}</p>
         </Reveal>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className={cn("mt-10 grid gap-5 md:grid-cols-2", cats.length > 3 ? "xl:grid-cols-4" : "lg:grid-cols-3")}>
           {cats.map((c, i) => {
             const list = SERVICES.filter((s) => s.categoryId === c.id);
             const min = list.length ? Math.min(...list.map((s) => s.priceCents)) : null;
