@@ -246,6 +246,28 @@
   border: 1px solid color-mix(in oklab, white 70%, transparent);
 }
 
+/* ---------- Android: efeitos leves ----------
+   O visual fica quase igual, mas sem desfoque animado, mesclagens e vidro,
+   que travam a rolagem em muitos aparelhos Android. */
+.lite .blob {
+  animation: none;
+  filter: none;
+  border-radius: 50%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+}
+.lite .grain::after { display: none; }
+.lite .glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: color-mix(in oklab, white 82%, transparent);
+}
+.lite .reveal { transition-property: opacity, transform; will-change: auto; }
+.lite .reveal[data-variant="blur"] { filter: none; }
+.lite .text-shimmer { animation: none; background-position: 30% 0; }
+.lite .hero-float { animation: none; mix-blend-mode: normal; opacity: 0.32; }
+.lite .backdrop-blur-sm { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
 /* Menos movimento: tudo vira estático e legível */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

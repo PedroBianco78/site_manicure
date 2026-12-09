@@ -1,13 +1,13 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
-import { hasFinePointer, prefersReducedMotion } from "./motion";
+import { hasFinePointer, isLite, prefersReducedMotion } from "./motion";
 
 /** Move o conteúdo em velocidade diferente da rolagem (parallax). speed: 0.1 = sutil. */
 export function Parallax({ children, speed = 0.12, className }: { children: ReactNode; speed?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion()) return;
+    if (!el || prefersReducedMotion() || isLite()) return;
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -28,7 +28,7 @@ export function Parallax({ children, speed = 0.12, className }: { children: Reac
     };
   }, [speed]);
   return (
-    <div ref={ref} className={cn("will-change-transform", className)}>
+    <div ref={ref} className={cn("md:will-change-transform", className)}>
       {children}
     </div>
   );

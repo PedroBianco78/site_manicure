@@ -72,7 +72,7 @@ export function HeroHands({ className }: { className?: string }) {
       <Parallax speed={0.1} className="h-[88%] w-full">
         <div
           className={cn(
-            "flex h-full animate-[float_12s_ease-in-out_infinite] items-end justify-center",
+            "hero-float flex h-full animate-[float_12s_ease-in-out_infinite] items-end justify-center",
             HERO_BG_IMAGE ? "opacity-45 blur-[9px] mix-blend-multiply" : "opacity-30 blur-[7px] mix-blend-multiply",
           )}
         >

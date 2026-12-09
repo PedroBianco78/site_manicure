@@ -7,6 +7,11 @@ export function prefersReducedMotion() {
   return !!query("(prefers-reduced-motion: reduce)")?.matches;
 }
 
+/** true no Android (classe "lite" posta no index.html): efeitos mais leves. */
+export function isLite() {
+  return typeof document !== "undefined" && document.documentElement.classList.contains("lite");
+}
+
 /** true em dispositivos com mouse (ponteiro fino e hover). */
 export function hasFinePointer() {
   return !!query("(hover: hover) and (pointer: fine)")?.matches;
