@@ -90,15 +90,15 @@ export const INSTAGRAM_POSTS: string[] = [];
 
 
 
-/** PROVISÓRIO — horário de funcionamento (terça a sábado, 9h às 19h). */
+/** Horário de funcionamento: 8h às 20h (confirmado). Dias: terça a sábado (confirmar com a Andréa). */
 export const HOURS: BusinessHours[] = [
-  { weekday: 0, open: false, start: "09:00", end: "19:00" },
-  { weekday: 1, open: false, start: "09:00", end: "19:00" },
-  { weekday: 2, open: true, start: "09:00", end: "19:00" },
-  { weekday: 3, open: true, start: "09:00", end: "19:00" },
-  { weekday: 4, open: true, start: "09:00", end: "19:00" },
-  { weekday: 5, open: true, start: "09:00", end: "19:00" },
-  { weekday: 6, open: true, start: "09:00", end: "19:00" },
+  { weekday: 0, open: false, start: "08:00", end: "20:00" },
+  { weekday: 1, open: false, start: "08:00", end: "20:00" },
+  { weekday: 2, open: true, start: "08:00", end: "20:00" },
+  { weekday: 3, open: true, start: "08:00", end: "20:00" },
+  { weekday: 4, open: true, start: "08:00", end: "20:00" },
+  { weekday: 5, open: true, start: "08:00", end: "20:00" },
+  { weekday: 6, open: true, start: "08:00", end: "20:00" },
 ];
 
 export const DAYS_OFF: DayOff[] = [
