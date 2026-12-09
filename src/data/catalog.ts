@@ -1,0 +1,123 @@
+import type { BusinessHours, Category, DayOff, Service, World } from "../lib/booking/types";
+
+/**
+ * CATÁLOGO — textos, contatos, serviços e horários (sem imagens).
+ * É lido pelo site E pelo servidor da agenda (worker/), então fica sem imports de imagem.
+ * Itens marcados com "PROVISÓRIO" devem ser trocados pelo conteúdo real.
+ */
+
+/** Mostra a faixa "Prévia — conteúdo provisório" no topo. Desligue quando tudo for real. */
+export const PREVIEW = true;
+
+export const SITE = {
+  name: "Andréa Bianco",
+  fullName: "Andréa Passos Bianco",
+  role: "Manicure & Cabeleireira",
+  city: "Osasco — SP",
+  address: "Rua Vicente Leporace, 91 — Osasco, SP",
+  mapsHref: "https://www.google.com/maps/search/?api=1&query=Rua%20Vicente%20Leporace%2C%2091%2C%20Osasco%20-%20SP",
+  phone: "(11) 98403-0763",
+  phoneHref: "tel:+5511984030763",
+  /** Número do WhatsApp com DDI + DDD, só dígitos. */
+  whatsappNumber: "5511984030763",
+  email: "andrea_bianco@outlook.com",
+  instagram: "@dea_bianco",
+  instagramHref: "https://www.instagram.com/dea_bianco/",
+  /** Link para avaliar no Google (g.page/r/…/review). Deixe "" para esconder o botão. */
+  googleReviewHref: "",
+  /** ID do widget Trustindex (avaliações do Google). Deixe "" para esconder a seção. */
+  trustindexWidgetId: "",
+  /** Chave pública do Cloudflare Turnstile (anti-robô do agendamento). "" = sem verificação. */
+  turnstileSiteKey: "",
+};
+
+export const whatsappHref = SITE.whatsappNumber ? `https://wa.me/${SITE.whatsappNumber}` : "";
+
+export const WORLDS: { id: World; label: string; headline: string; description: string }[] = [
+  {
+    id: "unhas",
+    label: "Unhas",
+    headline: "Mãos e pés impecáveis",
+    description: "Cutilagem caprichada, esmaltação que dura e unhas em gel com acabamento delicado.",
+  },
+  {
+    id: "cabelo",
+    label: "Cabelo",
+    headline: "Fios com vida e movimento",
+    description: "Cortes, escovas, cor e tratamentos pensados para o seu estilo e a sua rotina.",
+  },
+];
+
+/** PROVISÓRIO — categorias de exemplo. */
+export const CATEGORIES: Category[] = [
+  { id: "maos", world: "unhas", name: "Mãos", tagline: "Manicure com acabamento impecável", icon: "hand" },
+  { id: "pes", world: "unhas", name: "Pés", tagline: "Pedicure e spa para pés leves e bonitos", icon: "footprints" },
+  { id: "gel", world: "unhas", name: "Unhas em gel", tagline: "Alongamento e esmaltação que duram semanas", icon: "gem" },
+  { id: "cortes", world: "cabelo", name: "Cortes e escovas", tagline: "Formato e movimento que valorizam você", icon: "scissors" },
+  { id: "cor", world: "cabelo", name: "Cor", tagline: "Coloração e mechas com brilho e personalidade", icon: "palette" },
+  { id: "tratamentos", world: "cabelo", name: "Tratamentos", tagline: "Hidratação e reconstrução para fios saudáveis", icon: "droplets" },
+];
+
+/** PROVISÓRIO — serviços, preços e durações de exemplo. */
+export const SERVICES: Service[] = [
+  { id: "manicure", categoryId: "maos", name: "Manicure", description: "Cutilagem, lixamento e esmaltação tradicional.", priceCents: 3500, durationMin: 45 },
+  { id: "esmalte-gel", categoryId: "maos", name: "Esmaltação em gel", description: "Brilho intenso e duração de até três semanas.", priceCents: 7000, durationMin: 60 },
+  { id: "spa-maos", categoryId: "maos", name: "Spa das mãos", description: "Esfoliação, hidratação profunda e manicure.", priceCents: 6000, durationMin: 60 },
+  { id: "pedicure", categoryId: "pes", name: "Pedicure", description: "Cutilagem, lixamento e esmaltação dos pés.", priceCents: 4000, durationMin: 50 },
+  { id: "spa-pes", categoryId: "pes", name: "Spa dos pés", description: "Escalda-pés, esfoliação, hidratação e pedicure.", priceCents: 7500, durationMin: 75 },
+  { id: "pe-mao", categoryId: "pes", name: "Pé e mão", description: "Manicure e pedicure no mesmo atendimento.", priceCents: 7000, durationMin: 90 },
+  { id: "alongamento", categoryId: "gel", name: "Alongamento em gel", description: "Unhas alongadas com formato e acabamento sob medida.", priceCents: 15000, durationMin: 150, durationFromMin: 120, priceFrom: true },
+  { id: "manutencao-gel", categoryId: "gel", name: "Manutenção do gel", description: "Reequilíbrio e nova esmaltação do alongamento.", priceCents: 10000, durationMin: 90 },
+  { id: "corte", categoryId: "cortes", name: "Corte feminino", description: "Corte pensado para o seu rosto, textura e rotina.", priceCents: 9000, durationMin: 60, priceFrom: true },
+  { id: "escova", categoryId: "cortes", name: "Escova", description: "Escova modelada com volume e movimento.", priceCents: 6000, durationMin: 50, priceFrom: true },
+  { id: "coloracao", categoryId: "cor", name: "Coloração", description: "Cor uniforme e brilho duradouro.", priceCents: 15000, durationMin: 120, priceFrom: true },
+  { id: "mechas", categoryId: "cor", name: "Mechas", description: "Iluminação com tons personalizados.", priceCents: 30000, durationMin: 240, durationFromMin: 180, priceFrom: true },
+  { id: "hidratacao", categoryId: "tratamentos", name: "Hidratação", description: "Máscara nutritiva e finalização.", priceCents: 8000, durationMin: 60, priceFrom: true },
+  { id: "reconstrucao", categoryId: "tratamentos", name: "Reconstrução", description: "Reposição de massa para fios danificados.", priceCents: 12000, durationMin: 75, priceFrom: true },
+];
+
+
+/** Códigos de posts do Instagram (instagram.com/p/<CÓDIGO>/). Vazio = seção escondida. */
+export const INSTAGRAM_POSTS: string[] = [];
+
+
+
+/** PROVISÓRIO — horário de funcionamento (terça a sábado, 9h às 19h). */
+export const HOURS: BusinessHours[] = [
+  { weekday: 0, open: false, start: "09:00", end: "19:00" },
+  { weekday: 1, open: false, start: "09:00", end: "19:00" },
+  { weekday: 2, open: true, start: "09:00", end: "19:00" },
+  { weekday: 3, open: true, start: "09:00", end: "19:00" },
+  { weekday: 4, open: true, start: "09:00", end: "19:00" },
+  { weekday: 5, open: true, start: "09:00", end: "19:00" },
+  { weekday: 6, open: true, start: "09:00", end: "19:00" },
+];
+
+export const DAYS_OFF: DayOff[] = [
+  { date: "2026-12-25", reason: "Natal" },
+  { date: "2027-01-01", reason: "Ano-novo" },
+];
+
+export const WEEKDAY_LABELS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+
+/** Etapas da seção "Como funciona" — PROVISÓRIO, confirmar com a Andréa. */
+export const STEPS = [
+  { title: "Você escolhe", description: "Selecione os serviços, o dia e o horário de preferência aqui no site." },
+  { title: "Confirmamos", description: "Seu pedido chega no WhatsApp da Andréa, que confirma a disponibilidade." },
+  { title: "Seu momento", description: "Atendimento sem pressa, com produtos de qualidade e todo o capricho." },
+  { title: "Volte sempre", description: "Dicas de cuidado para o resultado durar muito mais." },
+];
+
+export const ABOUT = {
+  /** PROVISÓRIO — texto de apresentação. */
+  title: "Cuidado que começa nas mãos e vai até os fios",
+  paragraphs: [
+    "Andréa Bianco é manicure e cabeleireira, e une os dois cuidados para que você saia completa: unhas impecáveis e cabelo do jeito que você gosta.",
+    "Cada atendimento é feito com calma, atenção aos detalhes e produtos de qualidade, para que o resultado combine com você e dure.",
+  ],
+  highlights: ["Unhas", "Cabelo", "Atendimento personalizado"],
+};
+
+/** Fuso horário da Andréa (Brasil sem horário de verão: UTC-3 fixo). */
+export const TIME_ZONE = "America/Sao_Paulo";
+export const UTC_OFFSET = "-03:00";

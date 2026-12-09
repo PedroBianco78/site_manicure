@@ -1,0 +1,23 @@
+{
+  // Cloudflare Worker: serve o site (pasta dist) e o servidor da agenda (/api/*).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "site-andrea-bianco",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Site de página única: rotas como /servicos voltam para o index.html.
+    "not_found_handling": "single-page-application",
+    // Só as rotas da agenda passam pelo código do Worker; o resto é servido direto.
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+
+  // Segredos (configure com: npx wrangler secret put NOME — veja AGENDA-SETUP.md):
+  //   GOOGLE_CLIENT_EMAIL  e-mail da conta de serviço do Google
+  //   GOOGLE_PRIVATE_KEY   chave privada da conta de serviço
+  //   CALENDAR_ID          ID da agenda da Andréa (geralmente o Gmail dela)
+  //   LINK_SECRET          texto aleatório longo para assinar os links de aceitar/recusar
+  //   TURNSTILE_SECRET     (opcional) segredo do Cloudflare Turnstile
+}

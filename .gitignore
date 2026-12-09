@@ -1,0 +1,9 @@
+node_modules
+dist
+*.local
+.tanstack
+.wrangler
+*.zip
+# segredos locais do Worker
+.dev.vars
+.dev.vars.*

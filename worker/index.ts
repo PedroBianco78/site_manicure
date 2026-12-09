@@ -1,0 +1,261 @@
+/**
+ * Servidor da agenda (Cloudflare Worker).
+ *
+ * Rotas:
+ *   GET  /api/availability?date=yyyy-MM-dd  → intervalos ocupados do dia (sem detalhes dos eventos)
+ *   POST /api/request                       → cria um PEDIDO provisório na agenda da Andréa
+ *   GET  /api/decision?e=…&a=accept|decline&s=…  → link assinado para a Andréa aceitar/recusar
+ *
+ * Todo o resto do site é servido pelos arquivos estáticos (pasta dist).
+ * Se os segredos do Google não estiverem configurados, as rotas respondem
+ * { configured: false } e o site volta ao fluxo só com WhatsApp.
+ */
+import { DAYS_OFF, HOURS, SERVICES, SITE, TIME_ZONE, UTC_OFFSET } from "../src/data/catalog";
+import { formatBRL, formatDuration } from "../src/lib/format";
+import { deleteEvent, freeBusy, type GoogleEnv, getEvent, insertEvent, patchEvent } from "./google";
+
+interface Env extends GoogleEnv {
+  ASSETS: Fetcher;
+  /** Segredo para assinar os links de aceitar/recusar. */
+  LINK_SECRET: string;
+  /** Opcional: segredo do Cloudflare Turnstile. Sem ele, não há verificação anti-robô. */
+  TURNSTILE_SECRET?: string;
+}
+
+const OFFSET_MIN = -180; // UTC-3 (Brasil sem horário de verão)
+
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+
+const isConfigured = (env: Env) => !!(env.GOOGLE_CLIENT_EMAIL && env.GOOGLE_PRIVATE_KEY && env.CALENDAR_ID && env.LINK_SECRET);
+
+const toMin = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+};
+const pad = (n: number) => String(n).padStart(2, "0");
+const minToTime = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+
+/** Data/hora atual no fuso da Andréa. */
+function nowLocal() {
+  const d = new Date(Date.now() + OFFSET_MIN * 60_000);
+  return { date: d.toISOString().slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes() };
+}
+const weekdayOf = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
+
+/** Converte um instante RFC 3339 em minutos do dia local (pode ser <0 ou >1440 se for outro dia). */
+function localMinutes(iso: string, date: string) {
+  const t = Date.parse(iso) + OFFSET_MIN * 60_000;
+  const dayStart = Date.parse(`${date}T00:00:00Z`);
+  return Math.round((t - dayStart) / 60_000);
+}
+
+async function busyForDay(env: Env, date: string) {
+  const busy = await freeBusy(env, `${date}T00:00:00${UTC_OFFSET}`, `${date}T23:59:59${UTC_OFFSET}`);
+  return busy
+    .map((b) => ({ start: Math.max(0, localMinutes(b.start, date)), end: Math.min(1440, localMinutes(b.end, date)) }))
+    .filter((b) => b.end > b.start);
+}
+
+/* ------------------------------------------------------------ links assinados */
+
+async function sign(env: Env, text: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.LINK_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(text)));
+  let s = "";
+  for (const b of sig) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+async function verify(env: Env, text: string, signature: string) {
+  const expected = await sign(env, text);
+  if (expected.length !== signature.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
+  return diff === 0;
+}
+
+/* ------------------------------------------------------------ anti-robô */
+
+async function turnstileOk(env: Env, token: unknown, ip: string | null) {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (typeof token !== "string" || !token) return false;
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, ...(ip ? { remoteip: ip } : {}) }),
+  });
+  const data = (await res.json()) as { success: boolean };
+  return data.success;
+}
+
+/* ------------------------------------------------------------ rotas */
+
+async function availability(url: URL, env: Env) {
+  if (!isConfigured(env)) return json({ configured: false }, 503);
+  const date = url.searchParams.get("date") ?? "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: "data inválida" }, 400);
+  const busy = await busyForDay(env, date);
+  return json({ configured: true, busy });
+}
+
+interface RequestBody {
+  name?: unknown;
+  phone?: unknown;
+  notes?: unknown;
+  serviceIds?: unknown;
+  date?: unknown;
+  time?: unknown;
+  turnstileToken?: unknown;
+}
+
+async function createRequest(req: Request, env: Env) {
+  if (!isConfigured(env)) return json({ configured: false }, 503);
+  let body: RequestBody;
+  try {
+    body = (await req.json()) as RequestBody;
+  } catch {
+    return json({ error: "Pedido inválido." }, 400);
+  }
+
+  if (!(await turnstileOk(env, body.turnstileToken, req.headers.get("cf-connecting-ip")))) {
+    return json({ error: "Não foi possível confirmar que você não é um robô. Recarregue a página e tente de novo." }, 403);
+  }
+
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const phoneDigits = typeof body.phone === "string" ? body.phone.replace(/\D/g, "") : "";
+  const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 400) : "";
+  const date = typeof body.date === "string" ? body.date : "";
+  const time = typeof body.time === "string" ? body.time : "";
+  const ids = Array.isArray(body.serviceIds) ? [...new Set(body.serviceIds.filter((x): x is string => typeof x === "string"))] : [];
+
+  if (name.length < 2 || name.length > 80) return json({ error: "Informe seu nome." }, 400);
+  if (phoneDigits.length < 10 || phoneDigits.length > 13) return json({ error: "Informe um WhatsApp válido com DDD." }, 400);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return json({ error: "Data ou horário inválido." }, 400);
+  const services = SERVICES.filter((s) => ids.includes(s.id));
+  if (!services.length || services.length !== ids.length || ids.length > 10) return json({ error: "Escolha serviços válidos." }, 400);
+
+  // duração: o máximo de cada serviço (reserva o tempo suficiente)
+  const duration = services.reduce((a, s) => a + s.durationMin, 0);
+  const durationMin = services.reduce((a, s) => a + (s.durationFromMin ?? s.durationMin), 0);
+  const price = services.reduce((a, s) => a + s.priceCents, 0);
+  const priceFrom = services.some((s) => s.priceFrom);
+
+  // regras de funcionamento
+  const now = nowLocal();
+  const start = toMin(time);
+  const end = start + duration;
+  const hours = HOURS.find((h) => h.weekday === weekdayOf(date));
+  if (date < now.date || (date === now.date && start < now.minutes + 60)) return json({ error: "Escolha um horário futuro." }, 400);
+  if (!hours?.open || DAYS_OFF.some((d) => d.date === date)) return json({ error: "O salão não abre nesse dia." }, 400);
+  if (start < toMin(hours.start) || end > toMin(hours.end)) return json({ error: "Esse horário não cabe no expediente." }, 400);
+  if (hours.breakStart && hours.breakEnd && start < toMin(hours.breakEnd) && toMin(hours.breakStart) < end) {
+    return json({ error: "Esse horário cai na pausa." }, 400);
+  }
+
+  // confere de novo na agenda (outra pessoa pode ter pedido o mesmo horário)
+  const busy = await busyForDay(env, date);
+  if (busy.some((b) => start < b.end && b.start < end)) {
+    return json({ error: "Esse horário acabou de ser ocupado. Escolha outro, por favor.", taken: true }, 409);
+  }
+
+  const names = services.map((s) => s.name).join(", ");
+  const durLabel = durationMin < duration ? `${formatDuration(durationMin)} a ${formatDuration(duration)}` : formatDuration(duration);
+  const waClient = `https://wa.me/${phoneDigits.length <= 11 ? `55${phoneDigits}` : phoneDigits}`;
+
+  const event = await insertEvent(env, {
+    summary: `⏳ PEDIDO — ${name} — ${names}`,
+    colorId: "5", // amarelo: pendente
+    transparency: "opaque",
+    start: { dateTime: `${date}T${time}:00${UTC_OFFSET}`, timeZone: TIME_ZONE },
+    end: { dateTime: `${date}T${minToTime(end)}:00${UTC_OFFSET}`, timeZone: TIME_ZONE },
+    description: "(montando links…)",
+    extendedProperties: { private: { siteStatus: "pending", source: "site", clientName: name, services: names } },
+  });
+
+  // links de aceitar/recusar (assinados com o id do evento)
+  const origin = new URL(req.url).origin;
+  const link = async (a: "accept" | "decline") => `${origin}/api/decision?e=${encodeURIComponent(event.id)}&a=${a}&s=${await sign(env, `${event.id}.${a}`)}`;
+  const description = [
+    "Pedido feito pelo site.",
+    "",
+    `Cliente: ${name}`,
+    `WhatsApp: ${waClient}`,
+    `Serviços: ${names}`,
+    `Duração estimada: ${durLabel}`,
+    `Valor estimado: ${priceFrom ? "a partir de " : ""}${formatBRL(price)}`,
+    ...(notes ? [`Observações: ${notes}`] : []),
+    "",
+    `✅ ACEITAR: ${await link("accept")}`,
+    "",
+    `❌ RECUSAR: ${await link("decline")}`,
+  ].join("\n");
+  await patchEvent(env, event.id, { description });
+
+  return json({ ok: true });
+}
+
+function page(title: string, message: string, ok = true) {
+  const color = ok ? "#5A2E3A" : "#A35A66";
+  return new Response(
+    `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title} — ${SITE.name}</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FBF5F2;font-family:system-ui,sans-serif;color:#3B2A2E}
+.card{max-width:420px;margin:24px;padding:36px 28px;border-radius:28px;background:#fff;box-shadow:0 24px 60px -24px rgba(163,90,102,.35);text-align:center}
+h1{font-family:Georgia,serif;font-weight:400;color:${color};margin:0 0 12px}p{line-height:1.6;color:#6b5458}</style></head>
+<body><div class="card"><h1>${title}</h1><p>${message}</p></div></body></html>`,
+    { status: ok ? 200 : 400, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
+  );
+}
+
+async function decision(url: URL, env: Env) {
+  if (!isConfigured(env)) return page("Agenda não configurada", "A conexão com o Google Agenda ainda não foi configurada.", false);
+  const id = url.searchParams.get("e") ?? "";
+  const action = url.searchParams.get("a");
+  const sig = url.searchParams.get("s") ?? "";
+  if (!id || (action !== "accept" && action !== "decline") || !(await verify(env, `${id}.${action}`, sig))) {
+    return page("Link inválido", "Este link não é válido ou foi alterado.", false);
+  }
+
+  let event;
+  try {
+    event = await getEvent(env, id);
+  } catch {
+    return page("Pedido não encontrado", "Este pedido já foi recusado ou removido da agenda.", false);
+  }
+  const status = event.extendedProperties?.private?.siteStatus;
+  if (status !== "pending") {
+    return page("Pedido já respondido", status === "confirmed" ? "Este horário já tinha sido confirmado." : "Este pedido já foi respondido.");
+  }
+
+  const client = event.extendedProperties?.private?.clientName ?? "Cliente";
+  const services = event.extendedProperties?.private?.services ?? "";
+  if (action === "accept") {
+    await patchEvent(env, id, {
+      summary: `✅ ${client} — ${services}`,
+      colorId: "10", // verde: confirmado
+      extendedProperties: { private: { siteStatus: "confirmed" } },
+    });
+    return page("Horário confirmado ✅", `O horário de ${client} foi confirmado na sua agenda. Avise a cliente pelo WhatsApp (o link está no evento).`);
+  }
+  await deleteEvent(env, id);
+  return page("Pedido recusado", `O pedido de ${client} foi removido da agenda e o horário ficou livre de novo.`);
+}
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    try {
+      if (url.pathname === "/api/availability" && req.method === "GET") return await availability(url, env);
+      if (url.pathname === "/api/request" && req.method === "POST") return await createRequest(req, env);
+      if (url.pathname === "/api/decision" && req.method === "GET") return await decision(url, env);
+      if (url.pathname.startsWith("/api/")) return json({ error: "não encontrado" }, 404);
+    } catch (err) {
+      console.error(err);
+      if (url.pathname === "/api/decision") return page("Algo deu errado", "Não foi possível falar com o Google Agenda agora. Tente de novo em instantes.", false);
+      return json({ error: "Não foi possível falar com a agenda agora. Tente de novo em instantes." }, 502);
+    }
+    return env.ASSETS.fetch(req);
+  },
+} satisfies ExportedHandler<Env>;
