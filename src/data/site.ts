@@ -45,5 +45,5 @@ export const ABOUT_PHOTO = andreaPhoto;
 /** Fotos do espaço (seção "O espaço" da página inicial). */
 export const SPACE_PHOTOS = [
   { src: espacoUnhas, label: "Unhas", caption: "Cantinho da manicure e espera", alt: "Espaço de unhas do salão, com mesa de manicure, poltronas rosa e painel com mãos e rosa", position: "50% 45%" },
-  { src: espacoCabelo, label: "Cabelo", caption: "Lavatório e bancada iluminada", alt: "Espaço de cabelo do salão, com lavatório preto, cadeira e espelho iluminado", position: "60% 55%" },
+  { src: espacoCabelo, label: "Cabelo", caption: "Lavatório e bancada iluminada", alt: "Espaço de cabelo do salão, com lavatório preto, cadeira e espelho iluminado", position: "55% 50%" },
 ];
