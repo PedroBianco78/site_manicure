@@ -61,8 +61,8 @@ function ServicesPage() {
   return (
     <Layout>
       <PageHero kicker="Serviços" title={"Feito com *capricho*"}>
-        Todos os atendimentos incluem finalização. Valores e tempos são estimados e podem variar conforme comprimento, volume e
-        estado das unhas e dos fios.
+        Nos serviços de cabelo, os valores são "a partir de" e variam conforme o comprimento e o volume dos fios. Os tempos são
+        estimados.
       </PageHero>
 
       <div className="sticky top-20 z-40 py-3 md:top-24">

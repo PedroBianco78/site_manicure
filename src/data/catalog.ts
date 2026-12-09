@@ -48,7 +48,7 @@ export const WORLDS: { id: World; label: string; headline: string; description: 
   },
 ];
 
-/** Categorias. Unhas: confirmadas com a Andréa. Cabelo: PROVISÓRIO. */
+/** Categorias (confirmadas com a Andréa). */
 export const CATEGORIES: Category[] = [
   { id: "maos", world: "unhas", name: "Mãos", tagline: "Manicure com acabamento impecável", icon: "hand" },
   { id: "pes", world: "unhas", name: "Pés", tagline: "Pedicure e spa para pés leves e bonitos", icon: "footprints" },
@@ -56,12 +56,12 @@ export const CATEGORIES: Category[] = [
   { id: "combos", world: "unhas", name: "Pé e mão", tagline: "Combos e pacote mensal para estar sempre impecável", icon: "sparkles" },
   { id: "cortes", world: "cabelo", name: "Cortes e escovas", tagline: "Formato e movimento que valorizam você", icon: "scissors" },
   { id: "cor", world: "cabelo", name: "Cor", tagline: "Coloração e mechas com brilho e personalidade", icon: "palette" },
-  { id: "tratamentos", world: "cabelo", name: "Tratamentos", tagline: "Hidratação e reconstrução para fios saudáveis", icon: "droplets" },
+  { id: "tratamentos", world: "cabelo", name: "Tratamentos", tagline: "Hidratação, reconstrução, botox e progressiva", icon: "droplets" },
 ];
 
 /**
- * Serviços. Unhas: PREÇOS confirmados com a Andréa (durações ainda estimadas).
- * Cabelo: PROVISÓRIO (preços e durações de exemplo).
+ * Serviços. PREÇOS confirmados com a Andréa; as DURAÇÕES ainda são estimadas.
+ * priceFrom = "a partir de" (cabelo varia com comprimento e volume).
  */
 export const SERVICES: Service[] = [
   { id: "manicure", categoryId: "maos", name: "Mão", description: "Cutilagem, lixamento e esmaltação tradicional.", priceCents: 4000, durationMin: 45 },
@@ -73,12 +73,15 @@ export const SERVICES: Service[] = [
   { id: "pe-mao", categoryId: "combos", name: "Pé e mão", description: "Manicure e pedicure no mesmo atendimento.", priceCents: 7000, durationMin: 90 },
   { id: "pe-mao-gel", categoryId: "combos", name: "Pé e mão com esmaltação em gel", description: "Pedicure e manicure com esmaltação em gel.", priceCents: 12500, durationMin: 120 },
   { id: "pacote-mensal", categoryId: "combos", name: "Pacote mensal pé e mão", description: "4 mãos e 2 pés no mês. Agende aqui a primeira visita e combine as demais com a Andréa.", priceCents: 20500, durationMin: 90 },
-  { id: "corte", categoryId: "cortes", name: "Corte feminino", description: "Corte pensado para o seu rosto, textura e rotina.", priceCents: 9000, durationMin: 60, priceFrom: true },
-  { id: "escova", categoryId: "cortes", name: "Escova", description: "Escova modelada com volume e movimento.", priceCents: 6000, durationMin: 50, priceFrom: true },
-  { id: "coloracao", categoryId: "cor", name: "Coloração", description: "Cor uniforme e brilho duradouro.", priceCents: 15000, durationMin: 120, priceFrom: true },
-  { id: "mechas", categoryId: "cor", name: "Mechas", description: "Iluminação com tons personalizados.", priceCents: 30000, durationMin: 240, durationFromMin: 180, priceFrom: true },
-  { id: "hidratacao", categoryId: "tratamentos", name: "Hidratação", description: "Máscara nutritiva e finalização.", priceCents: 8000, durationMin: 60, priceFrom: true },
-  { id: "reconstrucao", categoryId: "tratamentos", name: "Reconstrução", description: "Reposição de massa para fios danificados.", priceCents: 12000, durationMin: 75, priceFrom: true },
+  { id: "corte", categoryId: "cortes", name: "Corte + finalização (escova)", description: "Corte pensado para o seu rosto, textura e rotina, com escova.", priceCents: 9000, durationMin: 75, priceFrom: true },
+  { id: "escova", categoryId: "cortes", name: "Escova", description: "Escova modelada com volume e movimento.", priceCents: 4000, durationMin: 50, priceFrom: true },
+  { id: "coloracao-raiz", categoryId: "cor", name: "Coloração (raiz)", description: "Retoque da cor na raiz, com brilho uniforme.", priceCents: 11000, durationMin: 90, priceFrom: true },
+  { id: "coloracao", categoryId: "cor", name: "Coloração (cabelo completo)", description: "Cor do comprimento às pontas, com brilho duradouro.", priceCents: 17000, durationMin: 150, priceFrom: true },
+  { id: "mechas", categoryId: "cor", name: "Mechas", description: "Iluminação com tons personalizados.", priceCents: 50000, durationMin: 240, durationFromMin: 180, priceFrom: true },
+  { id: "hidratacao", categoryId: "tratamentos", name: "Hidratação", description: "Máscara nutritiva e finalização.", priceCents: 7000, durationMin: 60, priceFrom: true },
+  { id: "reconstrucao", categoryId: "tratamentos", name: "Reconstrução", description: "Reposição de massa para fios danificados.", priceCents: 13000, durationMin: 75, priceFrom: true },
+  { id: "botox", categoryId: "tratamentos", name: "Botox capilar", description: "Redução de volume e frizz, com fios macios e alinhados.", priceCents: 12000, durationMin: 120, priceFrom: true },
+  { id: "progressiva", categoryId: "tratamentos", name: "Progressiva", description: "Alisamento com fios lisos, leves e brilhantes.", priceCents: 18000, durationMin: 180, priceFrom: true },
 ];
 
 
