@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { addMonths, format, startOfDay } from "date-fns";
+import { format, parseISO, startOfDay } from "date-fns";
 import { ArrowLeft, ArrowRight, CalendarCheck, Check, Clock, LoaderCircle, MessageCircle } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Input, Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CATEGORIES, DAYS_OFF, HOURS, SERVICES, WORLDS, whatsappHref } from "@/data/site";
+import { CATEGORIES, DAYS_OFF, HOURS, SERVICES, WORLDS, lastBookableDate, whatsappHref } from "@/data/site";
 import { fmt, ptBR } from "@/lib/dates";
 import { type Availability, fetchAvailability, sendBookingRequest } from "@/lib/booking/api";
 import { parseTrackPath, saveTracked } from "@/lib/booking/tracking";
@@ -389,18 +389,22 @@ function ArrangeCard({ s, delay }: { s: Service; delay: number }) {
 
 function PickDate({ date, onSelect }: { date?: Date; onSelect: (d: Date | undefined) => void }) {
   const today = startOfDay(new Date());
+  const last = parseISO(lastBookableDate());
   return (
     <Reveal variant="up">
-      <p className="text-muted">Escolha o dia de sua preferência. Dias fechados aparecem desabilitados.</p>
+      <p className="text-muted">
+        Escolha o dia de sua preferência. A agenda abre semana a semana: os horários da próxima semana são liberados no
+        sábado, às 19h.
+      </p>
       <div className="mt-6 inline-block chamfer chamfer-lg deco-border p-3 md:p-6">
         <Calendar
           mode="single"
           locale={ptBR}
           selected={date}
           onSelect={onSelect}
-          disabled={(d) => d < today || !isOpenDay(d, HOURS, DAYS_OFF)}
+          disabled={(d) => d < today || d > last || !isOpenDay(d, HOURS, DAYS_OFF)}
           startMonth={today}
-          endMonth={addMonths(today, 3)}
+          endMonth={last}
           defaultMonth={date ?? today}
           className="bg-transparent [--cell-size:2.6rem] sm:[--cell-size:3.1rem] [&_button]:rounded-none"
         />

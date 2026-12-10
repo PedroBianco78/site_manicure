@@ -128,3 +128,18 @@ export const ABOUT = {
 /** Fuso horário da Andréa (Brasil sem horário de verão: UTC-3 fixo). */
 export const TIME_ZONE = "America/Sao_Paulo";
 export const UTC_OFFSET = "-03:00";
+
+/**
+ * Agenda aberta só para a semana atual (domingo a sábado).
+ * A semana seguinte é liberada no sábado a partir deste horário (horário de Brasília).
+ */
+export const NEXT_WEEK_OPENS = { weekday: 6, hour: 19 };
+
+/** Último dia que pode ser agendado agora, no formato "yyyy-MM-dd". */
+export function lastBookableDate(nowMs: number = Date.now()) {
+  const local = new Date(nowMs - 3 * 60 * 60_000); // UTC-3
+  const weekday = local.getUTCDay();
+  let days = 6 - weekday; // até o sábado desta semana
+  if (weekday === NEXT_WEEK_OPENS.weekday && local.getUTCHours() >= NEXT_WEEK_OPENS.hour) days += 7;
+  return new Date(local.getTime() + days * 86_400_000).toISOString().slice(0, 10);
+}

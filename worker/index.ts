@@ -11,7 +11,7 @@
  * Se os segredos do Google não estiverem configurados, as rotas respondem
  * { configured: false } e o site volta ao fluxo só com WhatsApp.
  */
-import { DAYS_OFF, HOURS, SERVICES, SITE, TIME_ZONE, UTC_OFFSET } from "../src/data/catalog";
+import { DAYS_OFF, HOURS, SERVICES, SITE, TIME_ZONE, UTC_OFFSET, lastBookableDate } from "../src/data/catalog";
 import { formatBRL, formatDuration } from "../src/lib/format";
 import { type CalendarEvent, deleteEvent, freeBusy, type GoogleEnv, getEvent, insertEvent, patchEvent } from "./google";
 
@@ -149,6 +149,9 @@ async function createRequest(req: Request, env: Env) {
   const end = start + duration;
   const hours = HOURS.find((h) => h.weekday === weekdayOf(date));
   if (date < now.date || (date === now.date && start < now.minutes + 60)) return json({ error: "Escolha um horário futuro." }, 400);
+  if (date > lastBookableDate()) {
+    return json({ error: "A agenda dessa semana ainda não foi liberada. Os horários da próxima semana abrem no sábado, às 19h." }, 400);
+  }
   if (!hours?.open || DAYS_OFF.some((d) => d.date === date)) return json({ error: "O salão não abre nesse dia." }, 400);
   if (start < toMin(hours.start) || end > toMin(hours.end)) return json({ error: "Esse horário não cabe no expediente." }, 400);
   if (hours.breakStart && hours.breakEnd && start < toMin(hours.breakEnd) && toMin(hours.breakStart) < end) {
